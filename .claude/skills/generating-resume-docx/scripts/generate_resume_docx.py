@@ -3,8 +3,8 @@
 from Resume Alteration Standard §8, not re-researched -- see reference/resume-format-rules.md).
 
 Format only, same division of labor as generate_cover_letter_docx.py: this script
-never decides which bullets appear or in what order -- that's Resume Alteration
-Standard §2/§3's job and .cursor/skills/resume-alteration's job. This script turns
+never decides which bullets appear or in what order -- that's the Application
+Documents Standard's job and the tailoring-resumes skill's job. This script turns
 an already-approved bullet selection into a real, single-column, ATS-safe .docx.
 
 Rules implemented, each cited in reference/resume-format-rules.md:

@@ -3,7 +3,7 @@
 
 This script owns FORMAT only (page size, font, spacing, margins, the closing block).
 It does not select content, check evidence, or decide what a letter says — that is
-Cover Letter Alteration Standard's job and .cursor/skills/cover-letter-alteration's
+the Application Documents Standard's job and the writing-cover-letters skill's
 job. This script's only input is an already-approved content plan; it never asks
 "is this true," only "does this fit the page and look like a real business letter."
 

@@ -68,15 +68,10 @@ PROJECT_DIR = "${CLAUDE_PROJECT_DIR}"
 
 LEGACY = {
     # path: (retiring phase, checks excused)
-    ".claude/agents/applying.md": ("C4", {"agent"}),
-    ".claude/agents/cover-letter-builder.md": ("C4", {"agent"}),
     ".claude/agents/loop-verifier.md": ("C5", {"agent"}),
     ".claude/agents/testing-tools.md": ("C5", {"agent"}),
-    ".claude/skills/tailoring-application": ("C4", {"ownership"}),
     ".claude/skills/testing": ("C5", {"skill", "ownership"}),
     ".claude/skills/review-loop-change": ("C5", {"skill", "ownership"}),
-    ".claude/skills/generating-resume-docx": ("C4", {"stale-path"}),
-    ".claude/skills/generating-cover-letter-docx": ("C4", {"stale-path"}),
 }
 
 # skill: the phase that ships its owning agent

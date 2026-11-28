@@ -6,7 +6,7 @@ tags: [internship-research-loop, cover-letter, format-rules, example]
 
 # Cover letter reference — rules and example, one file
 
-Researched live 2026-09-06 to answer a real formatting question before generating a real `.docx`. Follows the same tier discipline the Jarvis vault's `Resume & Cover Letter - ATS Research Log` already uses — (a) primary/official, (b) university career-service guidance, (c) third-party advisory. Content selection (which fragments, which experiences, the opening hook) is **not** this skill's job — that's `Cover Letter Alteration Standard` and `.cursor/skills/cover-letter-alteration`. This file governs only the physical Word-document format.
+Researched live 2026-09-06 to answer a real formatting question before generating a real `.docx`. Follows the same tier discipline the Jarvis vault's `Resume & Cover Letter - ATS Research Log` already uses — (a) primary/official, (b) university career-service guidance, (c) third-party advisory. Content selection (which fragments, which experiences, the opening hook) is **not** this skill's job — that's the Application Documents Standard and the writing-cover-letters skill. This file governs only the physical Word-document format.
 
 ## Correction to an initial assumption — stated plainly
 

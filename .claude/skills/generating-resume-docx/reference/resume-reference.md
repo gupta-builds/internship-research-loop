@@ -17,7 +17,7 @@ Unlike the cover-letter side, this did not need fresh research — the Jarvis va
 - **Fonts**: Arial, Calibri, Times New Roman, Garamond, or Helvetica, 10-12pt, one font throughout.
 - **File**: PDF preferred, DOCX acceptable, under 2.5MB (Greenhouse's stricter ceiling) — trivial for a text-only file.
 - **Length**: one page by default; two pages only where the target company's own guidance explicitly allows it for technical roles (Google's own video does). This generator warns, never blocks, past a one-page soft ceiling — the two-page call is the human's, per application.
-- **Keywords**: no verified universal density rule exists — this generator does not check keyword density; that's `.cursor/skills/resume-alteration`'s content concern, not a format concern here.
+- **Keywords**: no verified universal density rule exists — this generator does not check keyword density; that's the tailoring-resumes skill's content concern (the drafter plans, Anant approves in `/prepare-application` or `/daily-batch`), not a format concern here.
 
 ## What's specific to `.docx` generation
 
