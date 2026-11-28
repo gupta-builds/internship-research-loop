@@ -14,7 +14,7 @@ This repo finds internship postings with a zero-LLM pipeline and prepares applic
 - When it is done and checked, stop and report. Mention extra work at the end instead of doing it.
 
 ## Rules
-- Core code (`core/`, `ingestion/`, `vault_writer/`, `run_pipeline.py`, `recheck.py`) has four conventions. They load from `.claude/rules/conventions.md` when you open those files. Read them before you edit. Run `/review-loop-change` on a diff that touches them.
+- Core code (`core/`, `ingestion/`, `vault_writer/`, `run_pipeline.py`, `recheck.py`) has four conventions. They load from `.claude/rules/conventions.md` when you open those files. Read them before you edit. Run `/review-code` on a diff that touches them.
 - The unattended path never calls an LLM. LLM work happens only in sessions Anant starts.
 - Never run `git add -A` or `git add .`. Add files by name. Never push to `master`. Use `--force-with-lease` only on your own branch.
 - ONLY use `uv`. NEVER use `pip`.
