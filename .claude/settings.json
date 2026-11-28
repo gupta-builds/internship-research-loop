@@ -96,7 +96,11 @@
       "Bash(python3 .claude/skills/generating-resume-docx/scripts/verify_docx.py *)",
       "Bash(python3 .claude/hooks/verdict_check.py --file *)",
       "Bash(python3 .claude/skills/prepare-application/scripts/applying_log.py *)",
-      "Bash(web-read --usage)"
+      "Bash(web-read --usage)",
+      "Bash(python3 .claude/skills/verifying-the-loop/scripts/loop_status.py)",
+      "Bash(python3 .claude/skills/verifying-the-loop/scripts/loop_status.py *)",
+      "Bash(python3 .claude/skills/reviewing-code-changes/scripts/check_conventions.py)",
+      "Bash(python3 .claude/skills/reviewing-code-changes/scripts/check_conventions.py *)"
     ]
   },
   "hooks": {
