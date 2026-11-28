@@ -90,7 +90,13 @@
       "mcp__jarvis-fs__directory_tree",
       "mcp__jarvis-fs__search_files",
       "mcp__jarvis-fs__get_file_info",
-      "mcp__jarvis-fs__list_allowed_directories"
+      "mcp__jarvis-fs__list_allowed_directories",
+      "Bash(python3 .claude/skills/humanizing-writing/scripts/humanizer_check.py *)",
+      "Bash(python3 .claude/skills/checking-evidence/scripts/evidence_check.py *)",
+      "Bash(python3 .claude/skills/generating-resume-docx/scripts/verify_docx.py *)",
+      "Bash(python3 .claude/hooks/verdict_check.py --file *)",
+      "Bash(python3 .claude/skills/prepare-application/scripts/applying_log.py *)",
+      "Bash(web-read --usage)"
     ]
   },
   "hooks": {
@@ -130,6 +136,18 @@
             "command": "python3",
             "args": [
               "${CLAUDE_PROJECT_DIR}/.claude/hooks/protect_files.py"
+            ]
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__jarvis__vault_(write|append|patch|move|copy|get_upload_url)|mcp__jarvis-fs__(write_file|edit_file|move_file)|Write|Edit|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/private_path_guard.py"
             ]
           }
         ]

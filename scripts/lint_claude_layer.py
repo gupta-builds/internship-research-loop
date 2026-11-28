@@ -65,6 +65,14 @@ SLASH_RE = re.compile(r"`/([a-z][a-z0-9-]*)`")
 
 DENY_REQUIRED = ("Read(.env)", "Read(.env.*)", "Read(/graphify-out/**)", "Edit(/graphify-out/**)")
 PROJECT_DIR = "${CLAUDE_PROJECT_DIR}"
+# (event, hook script, tools its matcher must cover): a guard that is not registered guards nothing
+REQUIRED_HOOKS = (
+    ("PreToolUse", ".claude/hooks/private_path_guard.py",
+     ("mcp__jarvis__vault_write", "mcp__jarvis__vault_append", "mcp__jarvis__vault_patch",
+      "mcp__jarvis__vault_move", "mcp__jarvis__vault_copy", "mcp__jarvis__vault_get_upload_url",
+      "mcp__jarvis-fs__write_file", "mcp__jarvis-fs__edit_file", "mcp__jarvis-fs__move_file",
+      "Write", "Edit", "MultiEdit", "NotebookEdit")),
+)
 
 LEGACY = {
     # path: (retiring phase, checks excused)
@@ -282,6 +290,32 @@ def check_settings(root):
                 script = hook_script(root, hook)
                 if script is None or not script.is_file():
                     out.append((rel, 0, "settings", f"{event}: hook script does not resolve: {script}"))
+    return out + check_required_hooks(root, data)
+
+
+def matches(matcher, tool):
+    """return True if a hook matcher selects the tool; an empty or * matcher selects every tool."""
+    if matcher in ("", "*"):
+        return True
+    try:
+        return re.fullmatch(matcher, tool) is not None
+    # Source: https://docs.python.org/3/library/re.html#re.error (raised for an invalid pattern)
+    except re.error:
+        return False
+
+
+def check_required_hooks(root, data):
+    """return findings for each REQUIRED_HOOKS entry that is not registered or misses a tool."""
+    rel, out = ".claude/settings.json", []
+    for event, script_rel, tools in REQUIRED_HOOKS:
+        matchers = [str(group.get("matcher") or "") for group in (data.get("hooks") or {}).get(event, [])
+                    if any(hook_script(root, h) == root / script_rel for h in group.get("hooks", []))]
+        if not matchers:
+            out.append((rel, 0, "settings", f"{event}: {script_rel} is not registered"))
+            continue
+        missed = [t for t in tools if not any(matches(m, t) for m in matchers)]
+        if missed:
+            out.append((rel, 0, "settings", f"{event}: {script_rel} matcher misses {', '.join(missed)}"))
     return out
 
 

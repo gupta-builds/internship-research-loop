@@ -37,6 +37,7 @@ def tree(tmp_path, monkeypatch):
     monkeypatch.setattr(L, "LEGACY", {})
     monkeypatch.setattr(L, "PENDING_OWNER", {})
     monkeypatch.setattr(L, "SHARED_OWNERS", {})
+    monkeypatch.setattr(L, "REQUIRED_HOOKS", ())
     write(tmp_path, ".claude/agents/helper.md",
           "---\nname: helper\ndescription: Does one thing.\ntools: Read, Grep\nskills:\n  - doing-things\n---\nBody.\n")
     write(tmp_path, ".claude/skills/doing-things/SKILL.md",
@@ -288,3 +289,38 @@ def test_leftover_pending_entry_for_a_shared_skill_fails(tree, monkeypatch):
     shared_tree(tree, monkeypatch, ["second"])
     monkeypatch.setattr(L, "PENDING_OWNER", {"doing-things": "C4"})
     assert checks(tree) == {"ownership"}
+
+
+#### REQUIRED_HOOKS: a hook that must be registered
+
+GUARD = ("PreToolUse", ".claude/hooks/guard.py", ("Write", "mcp__vault__write"))
+
+
+def register(tree, matcher):
+    """register a synthetic guard hook on PreToolUse with the given matcher."""
+    write(tree, ".claude/hooks/guard.py", "pass\n")
+    settings = json.loads(json.dumps(SETTINGS))
+    settings["hooks"]["PreToolUse"] = [{"matcher": matcher, "hooks": [
+        {"type": "command", "command": "python3", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/guard.py"]}]}]
+    write(tree, ".claude/settings.json", json.dumps(settings))
+
+
+def test_required_hook_not_registered_fails(tree, monkeypatch):
+    """required hook not registered fails."""
+    monkeypatch.setattr(L, "REQUIRED_HOOKS", (GUARD,))
+    assert checks(tree) == {"settings"}
+
+
+def test_required_hook_matcher_must_cover_each_tool(tree, monkeypatch):
+    """required hook matcher must cover each tool."""
+    monkeypatch.setattr(L, "REQUIRED_HOOKS", (GUARD,))
+    register(tree, "Write|Edit")
+    found = L.lint(tree)
+    assert [f[2] for f in found] == ["settings"] and "mcp__vault__write" in found[0][3]
+
+
+def test_required_hook_registered_passes(tree, monkeypatch):
+    """required hook registered passes."""
+    monkeypatch.setattr(L, "REQUIRED_HOOKS", (GUARD,))
+    register(tree, "mcp__vault__(write|append)|Write")
+    assert L.lint(tree) == []
