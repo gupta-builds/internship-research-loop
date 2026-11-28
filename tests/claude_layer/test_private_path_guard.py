@@ -153,3 +153,49 @@ def test_other_tools_pass(vault):
 def test_unreadable_payload_exits_0(vault, payload):
     """unreadable payload exits 0."""
     assert run(payload, vault)[0] == 0
+
+
+#### findings from the C4 independent review, kept as tests
+
+def test_upload_url_into_a_public_guarded_path_blocks(vault):
+    """upload url into a public guarded path blocks."""
+    payload = call("mcp__jarvis__vault_get_upload_url", path="20_Progress/Internship/Sent/x/resume.docx")
+    assert run(payload, vault)[0] == 2
+
+
+def test_vault_prefix_in_another_case_blocks(vault):
+    """vault prefix in another case blocks."""
+    raw = str(vault).upper() + "/20_Progress/Internship/Sent/x/resume.md"      # /mnt/d ignores case
+    assert run(call("Write", file_path=raw, content="synthetic"), vault)[0] == 2
+
+
+def test_leading_slash_vault_path_blocks(vault):
+    """leading slash vault path blocks."""
+    payload = call("mcp__jarvis__vault_write", path="/20_Progress/Internship/Sent/x/resume.md", content="synthetic")
+    assert run(payload, vault)[0] == 2
+
+
+def test_symlink_into_a_guarded_folder_blocks(vault, tmp_path_factory):
+    """symlink into a guarded folder blocks."""
+    (vault / "20_Progress/Internship/Sent").mkdir(parents=True)
+    link = tmp_path_factory.mktemp("links") / "sent"
+    link.symlink_to(vault / "20_Progress/Internship/Sent")
+    assert run(call("Write", file_path=str(link / "new.md"), content="synthetic"), vault)[0] == 2
+
+
+def test_trailing_dot_folder_blocks(vault):
+    """trailing dot folder blocks."""
+    payload = call("mcp__jarvis__vault_write", path="20_Progress/Internship/Sent./x.md", content="synthetic")
+    assert run(payload, vault)[0] == 2                    # Windows strips the dot, so this is Sent/
+
+
+def test_heading_move_in_a_patch_is_not_a_file_move(vault):
+    """heading move in a patch is not a file move."""
+    payload = call("mcp__jarvis__vault_patch", path="20_Progress/Internship/Applying/New Example.md",
+                   destination={"parent": None, "place": "first"})
+    assert run(payload, vault) == (0, "")
+
+
+def test_tool_input_that_is_not_an_object_exits_0(vault):
+    """tool input that is not an object exits 0."""
+    assert run({"tool_name": "Write", "tool_input": "synthetic"}, vault)[0] == 0

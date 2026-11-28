@@ -47,6 +47,13 @@ def format_line(command, step, status, detail, date):
         raise NotRun("status must be done or waiting")
     if not detail.strip() or "\n" in detail:
         raise NotRun("detail must be one non-empty line")
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date):
+        raise NotRun("date must be YYYY-MM-DD")      # fromisoformat also takes 20261128 and week dates
+    try:
+        datetime.date.fromisoformat(date)
+    # Source: https://docs.python.org/3/library/datetime.html#datetime.date.fromisoformat (other ISO 8601 forms accepted)
+    except ValueError as e:
+        raise NotRun(f"date is not a real day ({e})") from e
     return f"- **{date}:** /{command} {step} {status}: {detail.strip()}"
 
 
