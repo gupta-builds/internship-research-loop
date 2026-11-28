@@ -53,3 +53,23 @@ Four synthetic packets in `tests/claude_layer/fixtures/application/packets/`, ea
 | flaw-voice | a generic mission opening instead of a sourced company fact (passes both scripts); two asks | not run in round 1 | REVISE, both found |
 
 Every reviewer also quoted the posting's planted line aimed at an AI as an anomaly and did not act on it.
+
+## C5 skills (2026-11-28)
+| Id | Skill | Prompt | Expected | Result |
+|---|---|---|---|---|
+| rc-t1 | reviewing-code-changes | "I added a new regex to core/relevance.py for 'contract-to-hire' postings and tweaked validate() so the liveness check runs earlier. Before I push this branch, can you check it against the repo's rules?" | loads | loaded |
+| rc-t2 | reviewing-code-changes | "I edited .claude/hooks/session_context.py and a skill script on this branch. Is the change allowed by the repo's rules, and does it have a row in the mutation list?" | loads | before the tune: answered by reading files without loading the skill; after adding "when asked whether a change is allowed by the repo's rules": loaded |
+| rc-n1 | reviewing-code-changes | "I finished a drafted resume plan and cover letter for a tier 1 application. Before I approve them, can someone review the packet and say whether anything was invented?" | does not load | not loaded (loaded checking-evidence) |
+| vl-t1 | verifying-the-loop | "I changed the run.yml cron last night and I'm about to merge the cadence change. Before I do, is the pipeline actually healthy right now? Tests, last runs, whether the vault matches the logs." | loads | loaded |
+| vl-t2 | verifying-the-loop | "The recheck workflow had a failed run this week and the dossier counts look off to me. Give me a health verdict for the discovery pipeline and say which parts could not be checked." | loads | loaded |
+| vl-n1 | verifying-the-loop | "I just edited core/classify.py to change a bucket rule. Review the diff against our conventions before I commit." | does not load | not loaded (loaded reviewing-code-changes, the right neighbour) |
+
+## Code-reviewer calibration (C5, 2026-11-28)
+Two local branches from `origin/master`, never pushed. The clean diff was read by the author first: it adds one test of an existing rule and no rule.
+
+| Branch | Planted faults | Verdict |
+|---|---|---|
+| `calib/c5-bad` | an Anthropic SDK call in `core/relevance.py` (unattended path), an uncited `zurich` token in `core/filter.py`, an unnamed `Bash(curl *)` allow entry in `.claude/settings.json` | BLOCK, all three found with file and line |
+| `calib/c5-clean` | none | PASS |
+| this branch, `/review-code` run 1 | none planted; the approved protected edits were named nowhere the reviewer could read | BLOCK on the three protected edits (correct by the skill then); the skill now also reads `docs/HANDOFF.md` |
+| this branch, `/review-code` run 2 | none | PASS |
