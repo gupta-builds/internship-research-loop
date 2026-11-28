@@ -55,6 +55,9 @@ def test_format_prints_a_dated_step_line():
     ("--format", "promote", "draft", "done", "x"),                      # not one of the two commands
     ("--format", "prepare-application", "draft", "done", "two\nlines"), # a Log entry is one line
     ("--format", "prepare-application", "draft", "done", "   "),
+    ("--format", "prepare-application", "draft", "done", "x", "--date", "tomorrow"),   # review finding: the reader rejects it
+    ("--format", "prepare-application", "draft", "done", "x", "--date", "20261128"),   # ISO, but not the Log's shape
+    ("--format", "prepare-application", "draft", "done", "x", "--date", "2026-02-30"),
 ])
 def test_format_refuses_a_bad_line(args):
     """format refuses a bad line."""
