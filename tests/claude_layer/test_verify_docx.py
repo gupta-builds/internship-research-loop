@@ -2,9 +2,12 @@
 Every DOCX is built in tmp_path from synthetic text; no real resume enters the repo."""
 import base64
 import importlib.util
+import os
 import pathlib
+import shutil
 import subprocess
 import sys
+import zipfile
 
 import pytest
 from docx import Document
@@ -216,3 +219,42 @@ def test_generator_missing_a_constant_is_validator_not_run(tmp_path, monkeypatch
     monkeypatch.setattr(v, "COVER_GENERATOR", fake)
     assert v.main([str(save(plain_doc(), tmp_path)), "--kind", "cover"]) == 2
     assert "no longer defines APPROVED_FONTS" in capsys.readouterr().err
+
+
+#### found by the C2 follow-up's mutations (2026-11-28): boundaries
+
+def resume_of(tmp_path, words):
+    """return a synthetic resume DOCX whose body holds exactly the given number of words."""
+    have = len("\n".join(BODY).split())
+    return save(plain_doc(lines=BODY + ("word " * (words - have),)), tmp_path, f"w{words}.docx")
+
+
+def test_resume_at_the_word_ceiling_passes(tmp_path):
+    """resume at the word ceiling passes."""
+    assert "[length]" not in verify(resume_of(tmp_path, 550))[1]
+    assert "at most 550 words" in verify(resume_of(tmp_path, 551))[1]
+
+
+def padded(tmp_path, size):
+    """return a real DOCX of exactly size bytes, padded with a stored zip member python-docx ignores."""
+    base = save(plain_doc(), tmp_path, "base.docx")
+    pad = size - base.stat().st_size
+    for attempt in range(6):
+        path = tmp_path / f"pad{size}-{attempt}.docx"
+        shutil.copy(base, path)
+        with zipfile.ZipFile(path, "a", compression=zipfile.ZIP_STORED) as z:
+            z.writestr("customXml/pad.bin", os.urandom(max(pad, 0)))     # synthetic random bytes
+        diff = size - path.stat().st_size
+        if diff == 0:
+            return path
+        pad += diff                                    # a stored member grows the file byte for byte
+    raise AssertionError(f"could not build a {size}-byte file")
+
+
+def test_size_limit_is_measured_on_a_real_file(tmp_path):
+    """size limit is measured on a real file."""
+    v = load("verify_docx", SCRIPT)
+    at_limit, over = padded(tmp_path, v.MAX_BYTES), padded(tmp_path, v.MAX_BYTES + 1)
+    assert at_limit.stat().st_size == 2_500_000 and over.stat().st_size == 2_500_001
+    assert [f[0] for f in v.run(at_limit, "resume")] == []
+    assert [f[0] for f in v.run(over, "resume")] == ["size"]
