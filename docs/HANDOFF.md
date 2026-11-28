@@ -13,7 +13,7 @@ Land C4 (issue #67, branch `chore/claude-application-flow`): the drafter and rev
   - The lint's `SHARED_OWNERS` names the drafter and reviewer as the exact owners of `checking-evidence` and `humanizing-writing`; `PENDING_OWNER` is empty. `REQUIRED_HOOKS` fails when the guard is not registered.
   - Retired `applying`, `cover-letter-builder`, `tailoring-application`; the generator skills write into `Altered/` after an ignore check and run `verify_docx.py`.
   - The five C3 checks the C2 follow-up's mutations got past now have tests that go red under them.
-  - Proofs: the reviewer's frontmatter hook fires in this worktree; a fixture walk of `/prepare-application` reached the approval table with a Log line per step; reviewer calibration correct on four synthetic packets; a live `vault_write` into `Sent/` was blocked by the wired guard; 35 mutations of the C4 checks and 6 of the C3 checks red, then green; independent Sonnet review findings fixed.
+  - Proofs: the reviewer's frontmatter hook fires in this worktree; a fixture walk of `/prepare-application` reached the approval table with a Log line per step; reviewer calibration correct on four synthetic packets; a live `vault_write` into `Sent/` was blocked by the wired guard; 36 mutations of the C4 checks and 6 of the C3 checks red, then green; independent Sonnet review findings fixed.
 - Protected edits in C4 (session launched with `RULES_UNLOCK=1`): `.claude/hooks/private_path_guard.py` (new) and `.claude/settings.json` (the guard's PreToolUse entry and six allow entries).
 
 ## Next
