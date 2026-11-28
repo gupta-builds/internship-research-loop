@@ -9,7 +9,7 @@ This repo finds internship postings with a zero-LLM pipeline and prepares applic
 - PR gates against a real PR: `python3 scripts/ci/pr_gates.py --pr N`
 
 ## Done means
-- Code: the tests that exercise the change passed, and the full suite passed. A check that failed to start does not count. If a check cannot run, say which one and why. Do not report the work as done.
+- Code: the tests that exercise the change passed, and the full suite passed. A new or changed check counts only after a deliberate break made a named test fail and the restored file passed. A check that failed to start does not count. If a check cannot run, say which one and why. Do not report the work as done.
 - A note or document: it was written, read back from disk, and its check ran.
 - When it is done and checked, stop and report. Mention extra work at the end instead of doing it.
 

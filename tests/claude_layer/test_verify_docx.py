@@ -258,3 +258,25 @@ def test_size_limit_is_measured_on_a_real_file(tmp_path):
     assert at_limit.stat().st_size == 2_500_000 and over.stat().st_size == 2_500_001
     assert [f[0] for f in v.run(at_limit, "resume")] == []
     assert [f[0] for f in v.run(over, "resume")] == ["size"]
+
+
+#### the cover-letter generator, which had no test before C5
+
+COVER_GEN = ROOT / ".claude/skills/generating-cover-letter-docx/scripts/generate_cover_letter_docx.py"
+
+
+def test_cover_generator_output_passes(tmp_path):
+    """cover generator output passes."""
+    gen = load("generate_cover_letter_docx", COVER_GEN)
+    plan = gen.ContentPlan(                                                  # synthetic letter
+        sender_name="Jordan Lee", contact_line="612-555-0143 | jordan.lee@example.edu | github.com/jlee-example",
+        date="November 28, 2026", recipient_lines=["Hiring Team", "Example Robotics Inc."],
+        greeting="Dear Example Robotics Hiring Team,",
+        paragraphs=["Your team ships a fleet release every two weeks, and I am applying for the intern role.",
+                    "I built a print queue in Go that cut the lab wait from nine minutes to two.",
+                    "In the robotics lab I cut the nightly build from three hours to forty minutes.",
+                    "I would be glad to walk through the code."])
+    path = tmp_path / "letter.docx"
+    assert gen.build_cover_letter(plan, str(path)) == []
+    code, out, _ = verify(path, "cover")
+    assert code == 0, out
