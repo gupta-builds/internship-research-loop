@@ -13,6 +13,10 @@ deletes a file deletes its entry.
 Procedure skills whose owning agent a later phase ships sit in PENDING_OWNER with
 that phase. The entry fails the lint once an agent owns the skill, so the phase that
 ships the agent must delete it.
+
+A procedure skill the Design gives to more than one agent sits in SHARED_OWNERS with
+the exact set of agents that preload it. The lint fails if any named agent drops it or
+an agent outside the set preloads it.
 """
 import argparse
 import json
@@ -75,10 +79,14 @@ LEGACY = {
     ".claude/skills/generating-cover-letter-docx": ("C4", {"stale-path"}),
 }
 
-# skill: the phase that ships its owning agent (Design, Skills table: drafter and reviewer, C4)
-PENDING_OWNER = {
-    "checking-evidence": "C4",
-    "humanizing-writing": "C4",
+# skill: the phase that ships its owning agent
+PENDING_OWNER = {}
+
+# skill: the exact agents that preload it (Design, Skills table: the drafter runs both
+# checks on its own drafts and the reviewer runs them again in a fresh context)
+SHARED_OWNERS = {
+    "checking-evidence": {"application-drafter", "application-reviewer"},
+    "humanizing-writing": {"application-drafter", "application-reviewer"},
 }
 
 
@@ -205,6 +213,11 @@ def check_ownership(root, skills):
             if count:
                 out.append((rel, 0, "ownership", "owned by an agent now; delete its PENDING_OWNER entry"))
             continue
+        if name in SHARED_OWNERS:
+            got, want = set(owners.get(name, [])), SHARED_OWNERS[name]
+            if got != want:
+                out.append((rel, 0, "ownership", f"owned by {sorted(got)}, must be exactly {sorted(want)}"))
+            continue
         if count != 1:
             out.append((rel, 0, "ownership", f"owned by {count} agents, must be exactly 1"))
     return out
@@ -300,6 +313,18 @@ def check_pending(skills):
     return out
 
 
+def check_shared(skills):
+    """return findings for SHARED_OWNERS entries that name no skill folder or fewer than two agents."""
+    out = []
+    for name, agents in sorted(SHARED_OWNERS.items()):
+        rel = f".claude/skills/{name}"
+        if name not in skills:
+            out.append((rel, 0, "shared", "SHARED_OWNERS entry names a missing skill; delete the entry"))
+        if len(agents) < 2:
+            out.append((rel, 0, "shared", "SHARED_OWNERS entry names fewer than two agents; use one owner"))
+    return out
+
+
 #### driver
 
 def excused(finding):
@@ -316,7 +341,7 @@ def lint(root):
     skills = skill_names(root)
     found = (check_agents(root, skills) + check_skills(root) + check_ownership(root, skills)
              + check_instructions(root, skills) + check_settings(root))
-    return [f for f in found if not excused(f)] + check_legacy(root) + check_pending(skills)
+    return [f for f in found if not excused(f)] + check_legacy(root) + check_pending(skills) + check_shared(skills)
 
 
 def main(argv=None):
