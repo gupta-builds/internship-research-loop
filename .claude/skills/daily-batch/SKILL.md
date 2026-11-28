@@ -21,14 +21,15 @@ Log rule: as in /prepare-application, with `daily-batch` as the command: `python
 ## Step 1: One consent for all notes
 - An item with no Program note is dropped here: say "run /promote first" and move on.
 - Check each Applying note path with `git -C "$JARVIS_DIR" check-ignore -q "<path>"`. An item whose path is not ignored is dropped with the reason.
-- List every note you will create or update, one line each: each Applying note to create at `stage: Preparing`, and any sourced addition to a Program note's Company Information or a Contact note's Facts that Step 2 returns. Ask Anant once: "Write these N changes?" Silence is not yes.
+- List every note you will create or update, one line each: each Applying note to create at `stage: Preparing` (only for items with none), and the writes each Applying note gets during the batch: one Log line per step, `stage: awaiting-approval` when the table is shown, and `resume_version`, `cover_letter` and the Documents line once approved files exist. Moving `stage` to `approved` still waits for Anant's word at Step 6. Ask Anant once: "Write these N changes?" Silence is not yes.
+- A sourced addition to a Program note's Company Information or a Contact note's Facts comes back from Step 2, so it gets its own consent question there, listed the same way.
 
 ## Step 2: Deeper research in parallel
 - Send one message with one `company-researcher` call per item. Give each only its own dossier path, its Program note path and the company. Tell it to read the Program and Contact notes first and to return only what they do not already hold: the team and projects behind the role, the stack and the requirements, and new sourced contacts.
-- Collect `needs_input` from all items and ask Anant the questions together, in one list. Additions to a Program or Contact note go back through Step 1's consent before Step 3 writes them.
+- Collect `needs_input` from all items and ask Anant the questions together, in one list. List the sourced Program and Contact additions one line each and ask once: "Write these N additions?" Only the ones he approves are written in Step 3.
 
 ## Step 3: Write the notes, one at a time
-- For each approved item, call `note-writer` serially: create the Applying note, then apply the approved Program and Contact additions, then log `gates done`. The vault syncs on its own timer, so writes never run in parallel.
+- For each approved item, call `note-writer` serially: create the Applying note only if none exists (create-only, so a resumed item's Log and `stage` are never overwritten), then apply the approved Program and Contact additions, then log `gates done`. The vault syncs on its own timer, so writes never run in parallel.
 
 ## Step 4: Draft in parallel
 - Send one message with one `application-drafter` call per item, briefed as /prepare-application Step 1 says, with the item's fact sheet from Step 2 added.
