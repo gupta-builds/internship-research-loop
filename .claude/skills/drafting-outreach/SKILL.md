@@ -1,6 +1,6 @@
 ---
 name: drafting-outreach
-description: Drafts one first-contact message, application follow-up, referral request or after-interview thank-you for one named recipient, from the Mimic templates and sourced facts, with the sources line and both check results. Use when Anant has a real contact, or an application whose follow-up date has come. Draft only; Anant edits and sends every message himself. Do not use for cover letters or for writing the Contact note.
+description: Drafts one first-contact message, application follow-up, referral request or after-interview thank-you for one named recipient, from the Mimic templates and sourced facts, with the sources line and both check results. Use when asked to write or draft any message to a recruiter, engineer or hiring manager (a cold note, a follow-up after applying, a referral ask, or a thank-you after an interview or a conversation), or when an application's follow-up date has come. Draft only; Anant edits and sends every message himself. Do not use for cover letters or for writing the Contact note.
 ---
 # Drafting outreach
 Mimic gives the shape and the voice: two or three plain sentences that give the reader a reason to recognise their team. This skill adds the sourcing and the checks. It never sends.
