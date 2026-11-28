@@ -1,6 +1,6 @@
 ---
 name: company-researcher
-description: Researches one company and role from named sources and returns a fact sheet where every fact has a source. Reads and fetches only; writes nothing. Dispatched by /promote.
+description: Researches one company and role from named sources and returns a fact sheet where every fact has a source. Reads and fetches only; writes nothing. Dispatched by /promote and /daily-batch.
 tools: Read, Grep, Glob, Bash, WebFetch, WebSearch, mcp__jina__read_url, mcp__jina__search_web, mcp__jarvis__vault_read, mcp__jarvis__vault_list
 model: sonnet
 effort: high

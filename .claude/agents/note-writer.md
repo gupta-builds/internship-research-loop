@@ -1,6 +1,6 @@
 ---
 name: note-writer
-description: Writes or updates exactly one Program, Contact, Applying or Tracker note from facts Anant already approved. Dispatched by /promote after a consent gate in the main session.
+description: Writes or updates exactly one Program, Contact, Applying or Tracker note from facts Anant already approved. Dispatched by /promote, /prepare-application and /daily-batch after a consent gate in the main session.
 tools: Read, Grep, Glob, Bash, mcp__jarvis__vault_read, mcp__jarvis__vault_write, mcp__jarvis__vault_patch, mcp__jarvis__vault_move, mcp__jarvis__vault_list
 model: sonnet
 effort: high
