@@ -152,3 +152,9 @@ def test_unreadable_payload_passes_with_warning():
 def test_unclosed_quote_still_checked(branch_repo):
     code, _ = run_hook({"tool_input": {"command": 'git add -A "oops'}, "cwd": branch_repo})
     assert code == 2
+
+
+def test_combined_short_flags_that_stage_everything_block(branch_repo):
+    """combined short flags that stage everything block (found by the C5 mutation list)."""
+    code, err = run_hook({"tool_input": {"command": "git add -vA"}, "cwd": branch_repo})
+    assert code == 2 and "stages everything" in err
