@@ -292,3 +292,21 @@ def test_missing_limits_or_phrases_is_validator_not_run(tmp_path, monkeypatch, c
     (data / "banned_phrases.txt").write_text("# comments only\n", encoding="utf-8")
     assert h.main([str(FIX / "chat-residue-fail.md"), "--kind", "cover"]) == 2
     assert "no phrase rows" in capsys.readouterr().err
+
+
+#### found by the C2 follow-up's mutations (2026-11-28): boundaries and one phrase row
+
+@pytest.mark.parametrize("words, needle", [(250, None), (350, None), (249, "needs at least 250"),
+                                           (351, "allows at most 350")])
+def test_cover_word_limits_are_inclusive(tmp_path, words, needle):
+    """cover word limits are inclusive."""
+    code, out, _ = run_on(write(tmp_path, "c.md", "lab " * words + "\n"), "--kind", "cover")
+    lengths = [line for line in out.splitlines() if "[block/length]" in line]
+    assert lengths == [] if needle is None else (code == 1 and needle in lengths[0])
+
+
+def test_dear_hiring_manager_is_a_banned_phrase_in_a_letter_body(tmp_path):
+    """dear hiring manager is a banned phrase in a letter body."""
+    text = "I wrote to the team and not to a dear hiring manager stand-in.\n"
+    code, out, _ = run_on(write(tmp_path, "c.md", text), "--kind", "cover")
+    assert "[block/phrase] dear hiring manager" in out.lower()

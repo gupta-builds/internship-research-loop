@@ -238,3 +238,12 @@ def test_url_at_a_sentence_end_keeps_the_next_word_sentence_initial(tmp_path):
     draft = write(tmp_path, "d.md", "The code is at github.com/jlee-example/log-loader. Your team reads logs too.\n")
     code, out = run_on(draft, facts, kind="cover")
     assert code == 0, out                                 # "Your" starts a sentence; the URL drops the period
+
+
+#### found by the C2 follow-up's mutations (2026-11-28): a skill's trailing word boundary
+
+def test_skill_that_is_a_prefix_of_a_source_word_fails(tmp_path):
+    """skill that is a prefix of a source word fails."""
+    facts = write(tmp_path, "s.md", "- Built a dashboard in JavaScript.\n")
+    code, out = run_on(write(tmp_path, "d.md", "- Built a dashboard in Java.\n"), facts)
+    assert code == 1 and "Java" in out
