@@ -36,6 +36,7 @@ def tree(tmp_path, monkeypatch):
     """a minimal synthetic Claude layer that passes every check."""
     monkeypatch.setattr(L, "LEGACY", {})
     monkeypatch.setattr(L, "PENDING_OWNER", {})
+    monkeypatch.setattr(L, "SHARED_OWNERS", {})
     write(tmp_path, ".claude/agents/helper.md",
           "---\nname: helper\ndescription: Does one thing.\ntools: Read, Grep\nskills:\n  - doing-things\n---\nBody.\n")
     write(tmp_path, ".claude/skills/doing-things/SKILL.md",
@@ -241,3 +242,49 @@ def test_pending_owner_entry_without_phase_fails(tree, monkeypatch):
     write(tree, ".claude/skills/later/SKILL.md", "---\nname: later\ndescription: x\n---\n")
     monkeypatch.setattr(L, "PENDING_OWNER", {"later": ""})
     assert checks(tree) == {"pending"}
+
+
+#### SHARED_OWNERS table
+
+def shared_tree(tree, monkeypatch, owners):
+    """add agents named in owners, each preloading doing-things, and share the skill with helper."""
+    for name in owners:
+        write(tree, f".claude/agents/{name}.md",
+              f"---\nname: {name}\ndescription: x\nskills:\n  - doing-things\n---\nBody.\n")
+    monkeypatch.setattr(L, "SHARED_OWNERS", {"doing-things": {"helper", "second"}})
+    return tree
+
+
+def test_shared_skill_owned_by_exactly_the_named_agents_passes(tree, monkeypatch):
+    """shared skill owned by exactly the named agents passes."""
+    shared_tree(tree, monkeypatch, ["second"])
+    assert L.lint(tree) == []
+
+
+def test_shared_skill_missing_a_named_owner_fails(tree, monkeypatch):
+    """shared skill missing a named owner fails."""
+    assert checks(shared_tree(tree, monkeypatch, [])) == {"ownership"}
+
+
+def test_shared_skill_with_an_extra_owner_fails(tree, monkeypatch):
+    """shared skill with an extra owner fails."""
+    assert checks(shared_tree(tree, monkeypatch, ["second", "third"])) == {"ownership"}
+
+
+def test_shared_entry_for_missing_skill_fails(tree, monkeypatch):
+    """shared entry for missing skill fails."""
+    monkeypatch.setattr(L, "SHARED_OWNERS", {"gone": {"helper", "second"}})
+    assert checks(tree) == {"shared"}
+
+
+def test_shared_entry_with_one_agent_fails(tree, monkeypatch):
+    """shared entry with one agent fails."""
+    monkeypatch.setattr(L, "SHARED_OWNERS", {"doing-things": {"helper"}})
+    assert checks(tree) == {"shared"}
+
+
+def test_leftover_pending_entry_for_a_shared_skill_fails(tree, monkeypatch):
+    """leftover pending entry for a shared skill fails."""
+    shared_tree(tree, monkeypatch, ["second"])
+    monkeypatch.setattr(L, "PENDING_OWNER", {"doing-things": "C4"})
+    assert checks(tree) == {"ownership"}
