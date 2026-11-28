@@ -20,7 +20,7 @@ Closes #
 - [ ] Eligibility filtering remains permissive by default
 - [ ] Write-gate ordering remains unchanged, or the cost reasoning is restated
 - [ ] Every new deterministic rule cites dated real data beside the code
-- [ ] `/review-loop-change` was run when convention-sensitive files changed
+- [ ] `/review-code` was run when convention-sensitive files changed
 
 ## Deferred or unverified
 

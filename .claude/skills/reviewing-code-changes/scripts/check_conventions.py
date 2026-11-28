@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Mechanical half of /review-loop-change's four checks, run against a real git diff.
+"""Mechanical half of the reviewing-code-changes skill's four checks, run against a real git diff.
 
 This does NOT replace the skill's own judgment -- checks 2 and 3 need a human/model
 to read the actual code and decide whether a flagged line is really a violation.
@@ -13,7 +13,7 @@ Usage:
     python3 check_conventions.py --against main    # git diff main...HEAD
 
 Exit code 0 always -- this reports findings, it does not gate anything itself
-(review-loop-change's own "reports-only, never modify code" rule applies here too).
+(the reviewing-code-changes skill's own "reports-only, never modify code" rule applies here too).
 """
 
 from __future__ import annotations
