@@ -91,3 +91,17 @@ def test_output_stays_under_limit(repo, tmp_path):
 def test_unreadable_payload_still_prints(repo):
     r = subprocess.run([sys.executable, str(HOOK)], input="{bad", capture_output=True, text=True, cwd=repo)
     assert r.returncode == 0 and "hookSpecificOutput" in r.stdout
+
+
+def test_ahead_and_behind_counts_are_reported(repo, tmp_path):
+    """ahead and behind counts are reported (found by the C5 mutation list)."""
+    git = ["git", "-C", str(repo)]
+    base = subprocess.run(git + ["rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
+    tree = subprocess.run(git + ["rev-parse", "HEAD^{tree}"], capture_output=True, text=True, check=True).stdout.strip()
+    other = subprocess.run(git + ["commit-tree", tree, "-p", base, "-m", "on master"],
+                           capture_output=True, text=True, check=True).stdout.strip()
+    subprocess.run(git + ["update-ref", "refs/remotes/origin/master", other], check=True)
+    for n in (1, 2):
+        subprocess.run(git + ["commit", "-q", "--allow-empty", "-m", f"local {n}"], check=True)
+    text = run_hook(repo, make_gh(tmp_path / "bin9", "exit 1"))["additionalContext"]
+    assert "commits ahead of origin/master: 2; behind: 1" in text

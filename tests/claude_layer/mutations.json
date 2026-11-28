@@ -1,0 +1,914 @@
+[
+ {
+  "id": "C1-B1",
+  "file": ".claude/hooks/bash_guard.py",
+  "old": "    if wide & set(args) or wide & set(after_dashdash) or \"A\" in short_flags(args):",
+  "new": "    if wide & set(args) or wide & set(after_dashdash):",
+  "test": "tests/claude_layer/test_bash_guard.py::test_combined_short_flags_that_stage_everything_block",
+  "what": "combined short flags no longer parsed"
+ },
+ {
+  "id": "C1-P1",
+  "file": ".claude/hooks/protect_files.py",
+  "old": "    return rel in PROTECTED_FILES or rel.startswith(PROTECTED_DIRS)",
+  "new": "    return rel in PROTECTED_FILES",
+  "test": "tests/claude_layer/test_protect_files.py",
+  "what": "protected folders unguarded"
+ },
+ {
+  "id": "C1-S1",
+  "file": ".claude/hooks/session_context.py",
+  "old": "f\"commits ahead of origin/master: {ahead}; behind: {behind}\",",
+  "new": "f\"commits ahead of origin/master: {behind}; behind: {ahead}\",",
+  "test": "tests/claude_layer/test_session_context.py::test_ahead_and_behind_counts_are_reported",
+  "what": "ahead and behind swapped"
+ },
+ {
+  "id": "C1-G1",
+  "file": ".claude/hooks/stop_gate.py",
+  "old": "    if not isinstance(data, dict) or data.get(\"stop_hook_active\"):",
+  "new": "    if not isinstance(data, dict):",
+  "test": "tests/claude_layer/test_stop_gate.py",
+  "what": "stop_hook_active ignored"
+ },
+ {
+  "id": "C1-V1",
+  "file": ".claude/hooks/verdict_check.py",
+  "old": "    if not VERDICT_RE.match(lines[0].strip()):",
+  "new": "    if not VERDICT_RE.search(msg):",
+  "test": "tests/claude_layer/test_verdict_check.py",
+  "what": "verdict accepted on any line"
+ },
+ {
+  "id": "C2-R1",
+  "file": ".claude/skills/finding-resources/scripts/check_vault_reachability.py",
+  "old": "    if not (path / VAULT_MARKER).is_dir():",
+  "new": "    if False:",
+  "test": "tests/claude_layer/test_check_vault_reachability.py",
+  "what": "any folder accepted as a vault"
+ },
+ {
+  "id": "C2-C1",
+  "file": ".claude/skills/researching-companies/scripts/contact_signals.py",
+  "old": "\"accepts mail\" if enrich.mx_ok(domain) else \"no MX record found\"",
+  "new": "\"accepts mail\"",
+  "test": "tests/claude_layer/test_contact_signals.py",
+  "what": "MX result ignored"
+ },
+ {
+  "id": "C2-N1",
+  "file": ".claude/skills/writing-internship-notes/scripts/lint_note.py",
+  "old": "    fit = FIT_RE.search(done.stdout)",
+  "new": "    fit = FIT_RE.search('FIT: 1/1')",
+  "test": "tests/claude_layer/test_lint_note.py",
+  "what": "FIT line not read from the linter"
+ },
+ {
+  "id": "C3-H1",
+  "file": ".claude/skills/humanizing-writing/scripts/humanizer_check.py",
+  "old": "            continue                                   # a range between dates is exempt",
+  "new": "            pass",
+  "test": "tests/claude_layer/test_humanizer_check.py::test_year_ranges_and_hyphens_pass",
+  "what": "drop date-range dash exemption"
+ },
+ {
+  "id": "C3-H2",
+  "file": ".claude/skills/humanizing-writing/scripts/humanizer_check.py",
+  "old": "    return 1 if blocking else 0",
+  "new": "    return 0",
+  "test": "tests/claude_layer/test_humanizer_check.py::test_dashes_fail",
+  "what": "flip exit code"
+ },
+ {
+  "id": "C3-H3",
+  "file": ".claude/skills/humanizing-writing/scripts/humanizer_check.py",
+  "old": "        if sources and pattern.search(sources):",
+  "new": "        if False:",
+  "test": "tests/claude_layer/test_humanizer_check.py::test_own_words_exemption",
+  "what": "drop own-words exemption"
+ },
+ {
+  "id": "C3-H4",
+  "file": ".claude/skills/humanizing-writing/scripts/humanizer_check.py",
+  "old": "            tier = \"warn\" if kind == \"resume\" else \"block\"",
+  "new": "            tier = \"warn\"",
+  "test": "tests/claude_layer/test_humanizer_check.py::test_hws_word_is_warn_in_a_resume_and_block_in_a_letter",
+  "what": "hws always warn"
+ },
+ {
+  "id": "C3-H5",
+  "file": ".claude/skills/humanizing-writing/scripts/humanizer_check.py",
+  "old": "        if len(asks) > limits[\"max_asks\"]:",
+  "new": "        if len(asks) > limits[\"max_asks\"] + 1:",
+  "test": "tests/claude_layer/test_humanizer_check.py::test_two_asks_fail",
+  "what": "allow one extra ask"
+ },
+ {
+  "id": "C3-H6",
+  "file": ".claude/skills/humanizing-writing/scripts/humanizer_check.py",
+  "old": "        raise NotRun(f\"{draft_path} has no text\")",
+  "new": "        pass",
+  "test": "tests/claude_layer/test_humanizer_check.py::test_empty_draft_is_validator_not_run",
+  "what": "empty draft runs"
+ },
+ {
+  "id": "C3-H7",
+  "file": ".claude/skills/humanizing-writing/scripts/data/banned_phrases.txt",
+  "old": "hws\tpassionate about\n",
+  "new": "",
+  "test": "tests/claude_layer/test_humanizer_check.py::test_block_phrase_fails_in_a_letter",
+  "what": "data row removed"
+ },
+ {
+  "id": "C3-H8",
+  "file": ".claude/skills/humanizing-writing/scripts/humanizer_check.py",
+  "old": "        if not m or any(w.lower().rstrip(\"s\") in NOT_A_NAME or w.lower() in NOT_A_NAME for w in m.group(1).split()):",
+  "new": "        if not m:",
+  "test": "tests/claude_layer/test_humanizer_check.py::test_greeting_without_a_name_fails",
+  "what": "greeting accepts any word"
+ },
+ {
+  "id": "C3-H9",
+  "file": ".claude/skills/humanizing-writing/scripts/humanizer_check.py",
+  "old": "            words[0] = inflected(words[0])",
+  "new": "            pass",
+  "test": "tests/claude_layer/test_humanizer_check.py::test_inflected_banned_word_blocks",
+  "what": "no inflections"
+ },
+ {
+  "id": "C3-H10",
+  "file": ".claude/skills/humanizing-writing/scripts/humanizer_check.py",
+  "old": "|(?<=\\w) - (?=\\w)",
+  "new": "",
+  "test": "tests/claude_layer/test_humanizer_check.py::test_spaced_hyphen_used_as_a_dash_blocks",
+  "what": "spaced hyphen not a dash"
+ },
+ {
+  "id": "C3-H11",
+  "file": ".claude/skills/humanizing-writing/scripts/humanizer_check.py",
+  "old": "            count = len(ASK.findall(s)) or (1 if s.rstrip().endswith(\"?\") else 0)",
+  "new": "            count = 1 if (ASK.search(s) or s.rstrip().endswith(\"?\")) else 0",
+  "test": "tests/claude_layer/test_humanizer_check.py::test_two_asks_in_one_sentence_block",
+  "what": "one ask per sentence"
+ },
+ {
+  "id": "C3-E9",
+  "file": ".claude/skills/checking-evidence/scripts/evidence_check.py",
+  "old": "\"embedded c\", \"rtos\",",
+  "new": "\"embedded c\", \"rtos\", \"rust\",",
+  "test": "tests/claude_layer/test_evidence_check.py::test_ambiguous_english_words_in_prose_pass",
+  "what": "rust checked in prose again"
+ },
+ {
+  "id": "C3-H12",
+  "file": ".claude/skills/humanizing-writing/scripts/humanizer_check.py",
+  "old": "|(?<=\\w)--(?=\\w)|(?<=\\w) -- (?=\\w)|",
+  "new": "|(?<=\\w)\\s?--\\s?(?=\\w)|",
+  "test": "tests/claude_layer/test_humanizer_check.py::test_year_ranges_and_hyphens_pass",
+  "what": "any double hyphen is a dash"
+ },
+ {
+  "id": "C3-E1",
+  "file": ".claude/skills/checking-evidence/scripts/evidence_check.py",
+  "old": "        if noun is None:\n            return True",
+  "new": "        if True:\n            return True",
+  "test": "tests/claude_layer/test_evidence_check.py::test_value_on_another_noun_fails",
+  "what": "drop noun binding"
+ },
+ {
+  "id": "C3-E2",
+  "file": ".claude/skills/checking-evidence/scripts/evidence_check.py",
+  "old": "            cls, factor = UNITS[glued]\n            value *= factor",
+  "new": "            cls, factor = UNITS[glued]",
+  "test": "tests/claude_layer/test_evidence_check.py::test_passing_fixture[magnitude-pass.md]",
+  "what": "no magnitude fold for glued units"
+ },
+ {
+  "id": "C3-E3",
+  "file": ".claude/skills/checking-evidence/scripts/evidence_check.py",
+  "old": "    if end and not any(s[1] and date_matches(start, s[0]) and date_matches(end, s[1]) for s in source_dates):",
+  "new": "    if False:",
+  "test": "tests/claude_layer/test_evidence_check.py::test_range_ends_from_two_roles_fail",
+  "what": "drop range pair check"
+ },
+ {
+  "id": "C3-E4",
+  "file": ".claude/skills/checking-evidence/scripts/evidence_check.py",
+  "old": "tailoring notes|logged gaps|\\bgaps\\b|",
+  "new": "tailoring notes|",
+  "test": "tests/claude_layer/test_evidence_check.py::test_failing_fixture[gap-fail.md-source.md-entity-Kubernetes]",
+  "what": "keep Logged Gaps as a source"
+ },
+ {
+  "id": "C3-E5",
+  "file": ".claude/skills/checking-evidence/scripts/evidence_check.py",
+  "old": "        if jd and kind == \"resume\":",
+  "new": "        if False:",
+  "test": "tests/claude_layer/test_evidence_check.py::test_missing_input_is_validator_not_run",
+  "what": "accept --jd for a resume"
+ },
+ {
+  "id": "C3-E6",
+  "file": ".claude/skills/checking-evidence/scripts/evidence_check.py",
+  "old": "        if self.is_tech(entity):\n            return False",
+  "new": "        if False:\n            return False",
+  "test": "tests/claude_layer/test_evidence_check.py::test_posting_tool_in_letter_prose_fails",
+  "what": "posting supplies tools"
+ },
+ {
+  "id": "C3-E7",
+  "file": ".claude/skills/checking-evidence/scripts/evidence_check.py",
+  "old": "    return 1 if findings else 0",
+  "new": "    return 0",
+  "test": "tests/claude_layer/test_evidence_check.py::test_failing_fixture",
+  "what": "flip exit code"
+ },
+ {
+  "id": "C3-E8",
+  "file": ".claude/skills/checking-evidence/scripts/evidence_check.py",
+  "old": "        if self.allow_aliases and term_in(term, text, self.aliases + self.allow_aliases):\n            self.allowed += 1",
+  "new": "        if self.allow_aliases and term_in(term, text, self.aliases + self.allow_aliases):\n            pass",
+  "test": "tests/claude_layer/test_evidence_check.py::test_allow_alias_is_counted",
+  "what": "--allow alias uncounted"
+ },
+ {
+  "id": "C3-V1",
+  "file": ".claude/skills/generating-resume-docx/scripts/verify_docx.py",
+  "old": "((\"table\", \"w:tbl\"), ",
+  "new": "(",
+  "test": "tests/claude_layer/test_verify_docx.py::test_table_fails",
+  "what": "tables not checked"
+ },
+ {
+  "id": "C3-V2",
+  "file": ".claude/skills/generating-resume-docx/scripts/verify_docx.py",
+  "old": "            if m:\n                out.append((\"contact\"",
+  "new": "            if False:\n                out.append((\"contact\"",
+  "test": "tests/claude_layer/test_verify_docx.py::test_contact_in_header_fails",
+  "what": "header contact not checked"
+ },
+ {
+  "id": "C3-V3",
+  "file": ".claude/skills/generating-resume-docx/scripts/verify_docx.py",
+  "old": "for name in sorted(used - set(allowed), key=str)]",
+  "new": "for name in sorted(set())]",
+  "test": "tests/claude_layer/test_verify_docx.py::test_font_outside_allowlist_fails",
+  "what": "font allowlist ignored"
+ },
+ {
+  "id": "C3-V4",
+  "file": ".claude/skills/generating-resume-docx/scripts/verify_docx.py",
+  "old": "        if num and int(num) > 1:",
+  "new": "        if num and int(num) > 2:",
+  "test": "tests/claude_layer/test_verify_docx.py::test_two_columns_fail",
+  "what": "two columns allowed"
+ },
+ {
+  "id": "C3-V5",
+  "file": ".claude/skills/generating-resume-docx/scripts/verify_docx.py",
+  "old": "    return 1 if findings else 0",
+  "new": "    return 0",
+  "test": "tests/claude_layer/test_verify_docx.py::test_table_fails",
+  "what": "flip exit code"
+ },
+ {
+  "id": "C3-L1",
+  "file": "scripts/lint_claude_layer.py",
+  "old": "            if count:\n                out.append",
+  "new": "            if False:\n                out.append",
+  "test": "tests/claude_layer/test_lint_claude_layer.py::test_pending_owner_fails_once_an_agent_owns_the_skill",
+  "what": "PENDING_OWNER never expires"
+ },
+ {
+  "id": "C3-L2",
+  "file": "scripts/lint_claude_layer.py",
+  "old": "        if name not in skills:\n            out.append((rel, 0, \"pending\"",
+  "new": "        if False:\n            out.append((rel, 0, \"pending\"",
+  "test": "tests/claude_layer/test_lint_claude_layer.py::test_pending_owner_entry_for_missing_skill_fails",
+  "what": "PENDING_OWNER may name a missing skill"
+ },
+ {
+  "id": "C3-R1",
+  "file": ".claude/skills/checking-evidence/scripts/evidence_check.py",
+  "old": "        line = source_text[s_start:end if end != -1 else len(source_text)]     # the noun sits on the number's line",
+  "new": "        line = source_text[s_start:s_start + 120]",
+  "test": "tests/claude_layer/test_evidence_check.py::test_counted_noun_must_sit_on_the_number_line",
+  "what": "noun window crosses lines"
+ },
+ {
+  "id": "C3-R2",
+  "file": ".claude/skills/checking-evidence/scripts/evidence_check.py",
+  "old": "        if term.lower() in AMBIGUOUS and text is self.source:",
+  "new": "        if False:",
+  "test": "tests/claude_layer/test_evidence_check.py::test_english_words_in_the_sources_do_not_trace_a_tool",
+  "what": "English words trace a tool"
+ },
+ {
+  "id": "C3-R3",
+  "file": ".claude/skills/checking-evidence/scripts/evidence_check.py",
+  "old": "    text = text.lstrip(\"\\ufeff\")                       # a byte-order mark must not hide frontmatter\n",
+  "new": "",
+  "test": "tests/claude_layer/test_evidence_check.py::test_byte_order_mark_does_not_hide_source_frontmatter",
+  "what": "evidence BOM"
+ },
+ {
+  "id": "C3-R3b",
+  "file": ".claude/skills/humanizing-writing/scripts/humanizer_check.py",
+  "old": "    text = text.lstrip(\"\\ufeff\")                       # a byte-order mark must not hide frontmatter\n",
+  "new": "",
+  "test": "tests/claude_layer/test_humanizer_check.py::test_byte_order_mark_does_not_hide_frontmatter",
+  "what": "humanizer BOM"
+ },
+ {
+  "id": "C3-R4",
+  "file": ".claude/skills/generating-resume-docx/scripts/verify_docx.py",
+  "old": "                used.add(effective_font(run, p, defaults, theme))",
+  "new": "                pass",
+  "test": "tests/claude_layer/test_verify_docx.py::test_theme_font_is_resolved",
+  "what": "theme font not resolved"
+ },
+ {
+  "id": "C3-R5",
+  "file": ".claude/skills/generating-resume-docx/scripts/verify_docx.py",
+  "old": "    return gen.APPROVED_FONTS, gen.ONE_PAGE_WORD_CEILING",
+  "new": "    return gen.APPROVED_FONTS, 10 ** 9",
+  "test": "tests/claude_layer/test_verify_docx.py::test_each_kind_uses_its_generators_word_ceiling",
+  "what": "cover ceiling dropped"
+ },
+ {
+  "id": "C3-R6",
+  "file": ".claude/skills/generating-resume-docx/scripts/verify_docx.py",
+  "old": "            raise NotRun(f\"{gen.__name__} no longer defines {name}\")",
+  "new": "            pass",
+  "test": "tests/claude_layer/test_verify_docx.py::test_generator_missing_a_constant_is_validator_not_run",
+  "what": "missing generator constant"
+ },
+ {
+  "id": "C3-R7",
+  "file": ".claude/skills/humanizing-writing/scripts/humanizer_check.py",
+  "old": "    sources = \" \".join(own_words(normalize(blank_out(read_text(p)))) for p in source_paths)",
+  "new": "    sources = \" \".join(normalize(blank_out(read_text(p))) for p in source_paths)",
+  "test": "tests/claude_layer/test_humanizer_check.py::test_guidance_sections_in_sources_are_not_own_words",
+  "what": "guidance counted as own words"
+ },
+ {
+  "id": "C3-R8",
+  "file": ".claude/skills/humanizing-writing/scripts/humanizer_check.py",
+  "old": "        raise NotRun(f\"limits.json has no entry for {kind}\")",
+  "new": "        return {}",
+  "test": "tests/claude_layer/test_humanizer_check.py::test_missing_limits_or_phrases_is_validator_not_run",
+  "what": "missing limits entry runs"
+ },
+ {
+  "id": "C3-R9",
+  "file": ".claude/skills/humanizing-writing/scripts/humanizer_check.py",
+  "old": "        raise NotRun(\"banned_phrases.txt holds no phrase rows\")",
+  "new": "        pass",
+  "test": "tests/claude_layer/test_humanizer_check.py::test_missing_limits_or_phrases_is_validator_not_run",
+  "what": "empty phrase list runs"
+ },
+ {
+  "id": "C3-R10",
+  "file": ".claude/skills/humanizing-writing/scripts/humanizer_check.py",
+  "old": "w.lower().rstrip(\"s\") in NOT_A_NAME or ",
+  "new": "",
+  "test": "tests/claude_layer/test_humanizer_check.py::test_greeting_names_a_person",
+  "what": "plural role passes as a name"
+ },
+ {
+  "id": "C3-R11",
+  "file": ".claude/skills/humanizing-writing/scripts/humanizer_check.py",
+  "old": "(?i:\\blorem ipsum\\b|\\[insert)\")",
+  "new": "\\blorem ipsum\\b|\\[insert\", re.IGNORECASE)",
+  "test": "tests/claude_layer/test_humanizer_check.py::test_html_tags_and_checkboxes_are_not_placeholders",
+  "what": "placeholders ignore case"
+ },
+ {
+  "id": "C3-R12",
+  "file": ".claude/skills/humanizing-writing/scripts/humanizer_check.py",
+  "old": "|(?:spring|summer|fall|autumn|winter)\\s+\"\n                        rf\"(?:19|20)\\d\\d\\b|\\d{{1,2}}/(?:19|20)\\d\\d\\b",
+  "new": "\"\n                        rf\"",
+  "test": "tests/claude_layer/test_humanizer_check.py::test_season_and_numeric_month_ranges_are_exempt",
+  "what": "season ranges not dates"
+ },
+ {
+  "id": "C3-R13",
+  "file": ".claude/skills/humanizing-writing/scripts/humanizer_check.py",
+  "old": "            by_span[m.start()] = (",
+  "new": "            by_span[(m.start(), tier, len(by_span))] = (",
+  "test": "tests/claude_layer/test_humanizer_check.py::test_one_finding_per_word_with_the_stronger_tier",
+  "what": "one word, two findings"
+ },
+ {
+  "id": "C3-S1",
+  "file": ".claude/skills/checking-evidence/scripts/evidence_check.py",
+  "old": "                if words & shared_words(sentence):",
+  "new": "                if True:",
+  "test": "tests/claude_layer/test_evidence_check.py::test_posting_number_needs_a_shared_word_when_no_noun",
+  "what": "posting number without a shared word"
+ },
+ {
+  "id": "C3-S2",
+  "file": ".claude/skills/checking-evidence/scripts/evidence_check.py",
+  "old": "        for m in list(EMAIL.finditer(line)) + list(URL.finditer(line)):",
+  "new": "        for m in list(URL.finditer(line)):",
+  "test": "tests/claude_layer/test_evidence_check.py::test_email_in_a_draft_is_traced",
+  "what": "draft emails not traced"
+ },
+ {
+  "id": "C3-S3",
+  "file": ".claude/skills/checking-evidence/scripts/evidence_check.py",
+  "old": "COUNTED_NOUN_WINDOW = 4 ",
+  "new": "COUNTED_NOUN_WINDOW = 400 ",
+  "test": "tests/claude_layer/test_evidence_check.py::test_counted_noun_beyond_the_window_does_not_bind",
+  "what": "noun window 4 to 400"
+ },
+ {
+  "id": "C3-S4",
+  "file": ".claude/skills/humanizing-writing/scripts/data/limits.json",
+  "old": "\"max_words\": 350",
+  "new": "\"max_words\": 99999",
+  "test": "tests/claude_layer/test_humanizer_check.py::test_cover_over_the_maximum_fails",
+  "what": "cover maximum 350 to 99999"
+ },
+ {
+  "id": "C3-S5",
+  "file": ".claude/skills/humanizing-writing/scripts/data/limits.json",
+  "old": "\"owner\": \"Implementation Plan, drafting-outreach Rules",
+  "new": "\"greeting_with_name\": false, \"owner\": \"Implementation Plan, drafting-outreach Rules",
+  "test": "tests/claude_layer/test_humanizer_check.py::test_followup_needs_a_greeting_too",
+  "what": "follow-up greeting off"
+ },
+ {
+  "id": "C3-S6",
+  "file": ".claude/skills/generating-resume-docx/scripts/verify_docx.py",
+  "old": "        for name in (\"header\", \"first_page_header\", \"even_page_header\",\n                     \"footer\", \"first_page_footer\", \"even_page_footer\"):",
+  "new": "        for name in (\"header\",):",
+  "test": "tests/claude_layer/test_verify_docx.py::test_contact_in_any_header_or_footer_fails",
+  "what": "only the plain header checked"
+ },
+ {
+  "id": "C3-S7",
+  "file": ".claude/skills/generating-resume-docx/scripts/verify_docx.py",
+  "old": "    for i, section in enumerate(doc.sections):",
+  "new": "    for i, section in enumerate(doc.sections[:1]):",
+  "test": "tests/claude_layer/test_verify_docx.py::test_contact_in_a_later_section_header_fails",
+  "what": "only section 1 checked"
+ },
+ {
+  "id": "C3-1",
+  "file": ".claude/skills/humanizing-writing/scripts/humanizer_check.py",
+  "old": "    if \"max_words\" in limits and words > limits[\"max_words\"]:",
+  "new": "    if \"max_words\" in limits and words >= limits[\"max_words\"]:",
+  "test": "tests/claude_layer/test_humanizer_check.py::test_cover_word_limits_are_inclusive",
+  "what": "max words exclusive"
+ },
+ {
+  "id": "C3-2",
+  "file": ".claude/skills/humanizing-writing/scripts/humanizer_check.py",
+  "old": "    if \"min_words\" in limits and words < limits[\"min_words\"]:",
+  "new": "    if \"min_words\" in limits and words <= limits[\"min_words\"]:",
+  "test": "tests/claude_layer/test_humanizer_check.py::test_cover_word_limits_are_inclusive",
+  "what": "min words exclusive"
+ },
+ {
+  "id": "C3-3",
+  "file": ".claude/skills/generating-resume-docx/scripts/verify_docx.py",
+  "old": "    if words > ceiling:",
+  "new": "    if words >= ceiling:",
+  "test": "tests/claude_layer/test_verify_docx.py::test_resume_at_the_word_ceiling_passes",
+  "what": "resume ceiling exclusive"
+ },
+ {
+  "id": "C3-4",
+  "file": ".claude/skills/generating-resume-docx/scripts/verify_docx.py",
+  "old": "    if size > MAX_BYTES:",
+  "new": "    if size >= MAX_BYTES:",
+  "test": "tests/claude_layer/test_verify_docx.py::test_size_limit_is_measured_on_a_real_file",
+  "what": "size limit exclusive"
+ },
+ {
+  "id": "C3-5",
+  "file": ".claude/skills/checking-evidence/scripts/evidence_check.py",
+  "old": "    return re.compile(r\"(?<![\\w+#])\" + body + r\"(?![\\w+#])\")",
+  "new": "    return re.compile(r\"(?<![\\w+#])\" + body)",
+  "test": "tests/claude_layer/test_evidence_check.py::test_skill_that_is_a_prefix_of_a_source_word_fails",
+  "what": "trailing word boundary dropped"
+ },
+ {
+  "id": "C3-6",
+  "file": ".claude/skills/humanizing-writing/scripts/data/banned_phrases.txt",
+  "old": "block\tdear hiring manager\n",
+  "new": "",
+  "test": "tests/claude_layer/test_humanizer_check.py::test_dear_hiring_manager_is_a_banned_phrase_in_a_letter_body",
+  "what": "dear hiring manager row deleted"
+ },
+ {
+  "id": "C4-G1",
+  "file": ".claude/hooks/private_path_guard.py",
+  "old": "        return 2\n    return 0\n",
+  "new": "        return 0\n    return 0\n",
+  "test": "tests/claude_layer/test_private_path_guard.py::test_write_to_a_public_guarded_path_blocks",
+  "what": "flip block exit"
+ },
+ {
+  "id": "C4-G2",
+  "file": ".claude/hooks/private_path_guard.py",
+  "old": " \"20_Progress/Internship/Sent/\",",
+  "new": "",
+  "test": "tests/claude_layer/test_private_path_guard.py::test_write_tool_into_the_vault_blocks",
+  "what": "drop Sent from GUARDED"
+ },
+ {
+  "id": "C4-G3",
+  "file": ".claude/hooks/private_path_guard.py",
+  "old": "    return any(low.startswith(g.lower()) for g in GUARDED)",
+  "new": "    return any(rel.startswith(g) for g in GUARDED)",
+  "test": "tests/claude_layer/test_private_path_guard.py::test_spelling_tricks_still_block",
+  "what": "case-sensitive prefix"
+ },
+ {
+  "id": "C4-G4",
+  "file": ".claude/hooks/private_path_guard.py",
+  "old": "    for part in posixpath.normpath(text.lstrip(\"/\")).split(\"/\"):",
+  "new": "    for part in text.lstrip(\"/\").split(\"/\"):",
+  "test": "tests/claude_layer/test_private_path_guard.py::test_spelling_tricks_still_block",
+  "what": "no .. folding"
+ },
+ {
+  "id": "C4-G5",
+  "file": ".claude/hooks/private_path_guard.py",
+  "old": "    if r.returncode == 0:\n        return True, None",
+  "new": "    if r.returncode in (0, 1):\n        return True, None",
+  "test": "tests/claude_layer/test_private_path_guard.py::test_write_to_a_public_guarded_path_blocks",
+  "what": "not-ignored passes"
+ },
+ {
+  "id": "C4-G6",
+  "file": ".claude/hooks/private_path_guard.py",
+  "old": "    if not (guarded(dest) or any(guarded(s) for s in sources)):",
+  "new": "    if not guarded(dest):",
+  "test": "tests/claude_layer/test_private_path_guard.py::test_move_out_of_a_guarded_folder_into_a_tracked_one_blocks",
+  "what": "move source unchecked"
+ },
+ {
+  "id": "C4-G7",
+  "file": ".claude/hooks/private_path_guard.py",
+  "old": "        return f\"{dest}: JARVIS_DIR is not set to the vault, so the ignore rules cannot be checked\"",
+  "new": "        return None",
+  "test": "tests/claude_layer/test_private_path_guard.py::test_unset_vault_root_blocks_a_guarded_path",
+  "what": "unset vault passes"
+ },
+ {
+  "id": "C4-G8",
+  "file": ".claude/hooks/private_path_guard.py",
+  "old": "            dest += posixpath.basename(src)",
+  "new": "            pass",
+  "test": "tests/claude_layer/test_private_path_guard.py::test_move_out_of_a_guarded_folder_into_a_tracked_one_blocks",
+  "what": "trailing slash drops name"
+ },
+ {
+  "id": "C4-G9",
+  "file": ".claude/hooks/private_path_guard.py",
+  "old": "    if tool in FILE_TOOLS:",
+  "new": "    if False:",
+  "test": "tests/claude_layer/test_private_path_guard.py::test_write_tool_into_the_vault_blocks",
+  "what": "Write tool unguarded"
+ },
+ {
+  "id": "C4-G10",
+  "file": ".claude/hooks/private_path_guard.py",
+  "old": "        print(\"private_path_guard: unreadable payload, not checked\", file=sys.stderr)\n        return 0",
+  "new": "        print(\"private_path_guard: unreadable payload, not checked\", file=sys.stderr)\n        return 2",
+  "test": "tests/claude_layer/test_private_path_guard.py::test_unreadable_payload_exits_0",
+  "what": "unreadable payload blocks"
+ },
+ {
+  "id": "C4-A1",
+  "file": ".claude/skills/prepare-application/scripts/applying_log.py",
+  "old": "            latest[m.group(1)] = m.group(2)",
+  "new": "            latest.setdefault(m.group(1), m.group(2))",
+  "test": "tests/claude_layer/test_applying_log.py::test_latest_line_for_a_step_wins",
+  "what": "first line wins"
+ },
+ {
+  "id": "C4-A2",
+  "file": ".claude/skills/prepare-application/scripts/applying_log.py",
+  "old": "        if not DATED.match(line):",
+  "new": "        if False:",
+  "test": "tests/claude_layer/test_applying_log.py::test_undated_log_line_fails",
+  "what": "undated accepted"
+ },
+ {
+  "id": "C4-A3",
+  "file": ".claude/skills/prepare-application/scripts/applying_log.py",
+  "old": "        if latest.get(step) != \"done\":",
+  "new": "        if step not in latest:",
+  "test": "tests/claude_layer/test_applying_log.py::test_resume_starts_at_the_first_step_not_done",
+  "what": "waiting counts as done"
+ },
+ {
+  "id": "C4-A4",
+  "file": ".claude/skills/prepare-application/scripts/applying_log.py",
+  "old": "    return 1 if findings else 0",
+  "new": "    return 0",
+  "test": "tests/claude_layer/test_applying_log.py::test_undated_log_line_fails",
+  "what": "flip exit"
+ },
+ {
+  "id": "C4-A5",
+  "file": ".claude/skills/prepare-application/scripts/applying_log.py",
+  "old": "    if not detail.strip() or \"\\n\" in detail:",
+  "new": "    if not detail.strip():",
+  "test": "tests/claude_layer/test_applying_log.py::test_format_refuses_a_bad_line",
+  "what": "multi-line detail"
+ },
+ {
+  "id": "C4-A6",
+  "file": ".claude/skills/prepare-application/scripts/applying_log.py",
+  "old": "        raise NotRun(f\"{path} has no '## Log' heading\")",
+  "new": "        pass",
+  "test": "tests/claude_layer/test_applying_log.py::test_note_without_a_log_heading_is_validator_not_run",
+  "what": "no Log heading runs"
+ },
+ {
+  "id": "C4-A7",
+  "file": ".claude/skills/prepare-application/scripts/applying_log.py",
+  "old": "COMMANDS = (\"prepare-application\", \"daily-batch\")",
+  "new": "COMMANDS = (\"prepare-application\",)",
+  "test": "tests/claude_layer/test_applying_log.py::test_daily_batch_lines_count_too",
+  "what": "daily-batch dropped"
+ },
+ {
+  "id": "C4-A8",
+  "file": ".claude/skills/prepare-application/scripts/applying_log.py",
+  "old": "        if COMMAND_PREFIX.match(line):",
+  "new": "        if STEP_LINE.match(line):",
+  "test": "tests/claude_layer/test_applying_log.py::test_malformed_step_line_fails",
+  "what": "malformed step line skipped"
+ },
+ {
+  "id": "C4-G11",
+  "file": ".claude/hooks/private_path_guard.py",
+  "old": "        full, root = os.path.realpath(text), os.path.realpath(vault)",
+  "new": "        full, root = os.path.normpath(text), os.path.normpath(vault)",
+  "test": "tests/claude_layer/test_private_path_guard.py::test_symlink_into_a_guarded_folder_blocks",
+  "what": "symlinks not followed"
+ },
+ {
+  "id": "C4-G12",
+  "file": ".claude/hooks/private_path_guard.py",
+  "old": "        if full.lower() == root.lower() or full.lower().startswith(root.lower() + \"/\"):",
+  "new": "        if full == root or full.startswith(root + \"/\"):",
+  "test": "tests/claude_layer/test_private_path_guard.py::test_vault_prefix_in_another_case_blocks",
+  "what": "case-sensitive vault prefix"
+ },
+ {
+  "id": "C4-G13",
+  "file": ".claude/hooks/private_path_guard.py",
+  "old": "        parts.append(part.rstrip(\" .\") or part)",
+  "new": "        parts.append(part)",
+  "test": "tests/claude_layer/test_private_path_guard.py::test_trailing_dot_folder_blocks",
+  "what": "trailing dot kept"
+ },
+ {
+  "id": "C4-G14",
+  "file": ".claude/hooks/private_path_guard.py",
+  "old": ", \"mcp__jarvis__vault_get_upload_url\"}",
+  "new": "}",
+  "test": "tests/claude_layer/test_private_path_guard.py::test_upload_url_into_a_public_guarded_path_blocks",
+  "what": "upload tool unguarded"
+ },
+ {
+  "id": "C4-G15",
+  "file": ".claude/hooks/private_path_guard.py",
+  "old": "    if tool in MOVE_TOOLS:",
+  "new": "    if \"destination\" in tool_input:",
+  "test": "tests/claude_layer/test_private_path_guard.py::test_heading_move_in_a_patch_is_not_a_file_move",
+  "what": "any destination is a move"
+ },
+ {
+  "id": "C4-G16",
+  "file": ".claude/hooks/private_path_guard.py",
+  "old": "        if not vault_paths:\n            return None                                # an absolute path elsewhere on disk",
+  "new": "        return None",
+  "test": "tests/claude_layer/test_private_path_guard.py::test_leading_slash_vault_path_blocks",
+  "what": "leading slash outside"
+ },
+ {
+  "id": "C4-G17",
+  "file": ".claude/hooks/private_path_guard.py",
+  "old": "    if not isinstance(tool_input, dict):\n        return [], None",
+  "new": "    if False:\n        return [], None",
+  "test": "tests/claude_layer/test_private_path_guard.py::test_tool_input_that_is_not_an_object_exits_0",
+  "what": "non-object input crashes"
+ },
+ {
+  "id": "C4-A9",
+  "file": ".claude/skills/prepare-application/scripts/applying_log.py",
+  "old": "    if not re.fullmatch(r\"\\d{4}-\\d{2}-\\d{2}\", date):",
+  "new": "    if False:",
+  "test": "tests/claude_layer/test_applying_log.py::test_format_refuses_a_bad_line",
+  "what": "date shape unchecked"
+ },
+ {
+  "id": "C4-A10",
+  "file": ".claude/skills/prepare-application/scripts/applying_log.py",
+  "old": "        datetime.date.fromisoformat(date)",
+  "new": "        pass",
+  "test": "tests/claude_layer/test_applying_log.py::test_format_refuses_a_bad_line",
+  "what": "impossible day accepted"
+ },
+ {
+  "id": "C4-R1",
+  "file": "scripts/lint_claude_layer.py",
+  "old": "    return out + check_required_hooks(root, data)",
+  "new": "    return out",
+  "test": "tests/claude_layer/test_lint_claude_layer.py::test_required_hook_not_registered_fails",
+  "what": "required hooks not checked"
+ },
+ {
+  "id": "C4-R2",
+  "file": "scripts/lint_claude_layer.py",
+  "old": "        if missed:",
+  "new": "        if False:",
+  "test": "tests/claude_layer/test_lint_claude_layer.py::test_required_hook_matcher_must_cover_each_tool",
+  "what": "matcher coverage not checked"
+ },
+ {
+  "id": "C4-R3",
+  "file": "scripts/lint_claude_layer.py",
+  "old": "    (\"PreToolUse\", \".claude/hooks/private_path_guard.py\",",
+  "new": "    (\"PreToolUse\", \".claude/hooks/no_such_hook.py\",",
+  "test": "tests/claude_layer/test_claude_layer_live.py",
+  "what": "rule names another hook"
+ },
+ {
+  "id": "C4-L1",
+  "file": "scripts/lint_claude_layer.py",
+  "old": "            if got != want:",
+  "new": "            if False:",
+  "test": "tests/claude_layer/test_lint_claude_layer.py::test_shared_skill_missing_a_named_owner_fails",
+  "what": "shared check off"
+ },
+ {
+  "id": "C4-L2",
+  "file": "scripts/lint_claude_layer.py",
+  "old": "            if got != want:",
+  "new": "            if not want <= got:",
+  "test": "tests/claude_layer/test_lint_claude_layer.py::test_shared_skill_with_an_extra_owner_fails",
+  "what": "extra owner allowed"
+ },
+ {
+  "id": "C4-L3",
+  "file": "scripts/lint_claude_layer.py",
+  "old": "        if len(agents) < 2:",
+  "new": "        if False:",
+  "test": "tests/claude_layer/test_lint_claude_layer.py::test_shared_entry_with_one_agent_fails",
+  "what": "one-agent entry allowed"
+ },
+ {
+  "id": "C4-L4",
+  "file": "scripts/lint_claude_layer.py",
+  "old": "        if name in PENDING_OWNER:\n            if count:",
+  "new": "        if name in PENDING_OWNER and name not in SHARED_OWNERS:\n            if count:",
+  "test": "tests/claude_layer/test_lint_claude_layer.py::test_leftover_pending_entry_for_a_shared_skill_fails",
+  "what": "pending hidden by shared"
+ },
+ {
+  "id": "C4-L5",
+  "file": "scripts/lint_claude_layer.py",
+  "old": " + check_pending(skills) + check_shared(skills)",
+  "new": " + check_pending(skills)",
+  "test": "tests/claude_layer/test_lint_claude_layer.py::test_shared_entry_for_missing_skill_fails",
+  "what": "check_shared not called"
+ },
+ {
+  "id": "C5-K1",
+  "file": ".claude/skills/reviewing-code-changes/scripts/check_conventions.py",
+  "old": "            hunk.file in UNATTENDED_PATH_FILES",
+  "new": "            False",
+  "test": "tests/test_pr_gates.py",
+  "what": "unattended-path files not checked"
+ },
+ {
+  "id": "C5-D1",
+  "file": ".claude/skills/generating-resume-docx/scripts/generate_resume_docx.py",
+  "old": "    normal.font.name = plan.font",
+  "new": "    normal.font.name = \"Comic Sans MS\"",
+  "test": "tests/claude_layer/test_verify_docx.py::test_generator_output_passes",
+  "what": "resume font ignores the plan"
+ },
+ {
+  "id": "C5-D2",
+  "file": ".claude/skills/generating-cover-letter-docx/scripts/generate_cover_letter_docx.py",
+  "old": "    normal_style.font.name = plan.font",
+  "new": "    normal_style.font.name = \"Comic Sans MS\"",
+  "test": "tests/claude_layer/test_verify_docx.py::test_cover_generator_output_passes",
+  "what": "cover font ignores the plan"
+ },
+ {
+  "id": "C5-M1",
+  "file": "scripts/check_mutations.py",
+  "old": "    if mutated == 0:",
+  "new": "    if False:",
+  "test": "tests/claude_layer/test_check_mutations.py::test_surviving_mutation_fails",
+  "what": "a surviving mutation passes"
+ },
+ {
+  "id": "C5-M2",
+  "file": "scripts/check_mutations.py",
+  "old": "    if count != 1:",
+  "new": "    if count == 0:",
+  "test": "tests/claude_layer/test_check_mutations.py::test_stale_anchor_fails",
+  "what": "an anchor found twice is used"
+ },
+ {
+  "id": "C5-M3",
+  "file": "scripts/check_mutations.py",
+  "old": "        path.write_bytes(original)                     # restore before anything else can fail",
+  "new": "        pass",
+  "test": "tests/claude_layer/test_check_mutations.py::test_caught_mutation_passes_and_restores_the_file",
+  "what": "the file is not restored"
+ },
+ {
+  "id": "C5-L1",
+  "file": ".claude/skills/verifying-the-loop/scripts/loop_status.py",
+  "old": "    return lines, unmapped > 0",
+  "new": "    return lines, False",
+  "test": "tests/claude_layer/test_loop_status.py::test_unmapped_issue_is_flagged",
+  "what": "an unmapped issue is not flagged"
+ },
+ {
+  "id": "C5-L2",
+  "file": ".claude/skills/verifying-the-loop/scripts/loop_status.py",
+  "old": "            ], have != want",
+  "new": "            ], False",
+  "test": "tests/claude_layer/test_loop_status.py::test_count_mismatch_is_flagged",
+  "what": "a count mismatch is not flagged"
+ },
+ {
+  "id": "C5-L3",
+  "file": ".claude/skills/verifying-the-loop/scripts/loop_status.py",
+  "old": "        if code != 0:\n            lines.append(f\"{wf}: NOT RUN",
+  "new": "        if code is None:\n            lines.append(f\"{wf}: NOT RUN",
+  "test": "tests/claude_layer/test_loop_status.py::test_gh_failure_is_not_run_not_silence",
+  "what": "a failed gh call is read as runs"
+ },
+ {
+  "id": "C5-S1",
+  "file": ".claude/skills/start-phase/scripts/start_phase.sh",
+  "old": "[ -e \"$path\" ] && refuse \"$path already exists\"",
+  "new": "true",
+  "test": "tests/claude_layer/test_phase_scripts.py::test_start_refuses_an_existing_branch_or_folder",
+  "what": "an existing folder is reused"
+ },
+ {
+  "id": "C5-S2",
+  "file": ".claude/skills/start-phase/scripts/start_phase.sh",
+  "old": "case \"$type\" in feature|fix|docs|chore) ;; *) refuse",
+  "new": "case \"$type\" in *) ;; feature) refuse",
+  "test": "tests/claude_layer/test_phase_scripts.py::test_start_refuses_bad_input",
+  "what": "any branch type accepted"
+ },
+ {
+  "id": "C5-F1",
+  "file": ".claude/skills/finish-phase/scripts/finish_phase.sh",
+  "old": "[ -z \"$(git status --porcelain)\" ] || fail",
+  "new": "true || fail",
+  "test": "tests/claude_layer/test_phase_scripts.py::test_finish_refuses_a_dirty_tree",
+  "what": "a dirty tree passes"
+ },
+ {
+  "id": "C5-F2",
+  "file": ".claude/skills/finish-phase/scripts/finish_phase.sh",
+  "old": "    if bash -c \"$*\"; then echo \"== $name: passed\"; else fail \"$name failed\"; fi",
+  "new": "    bash -c \"$*\" || true; echo \"== $name: passed\"",
+  "test": "tests/claude_layer/test_phase_scripts.py::test_finish_stops_at_a_failing_check",
+  "what": "a failing check is ignored"
+ },
+ {
+  "id": "C5-C1",
+  "file": "scripts/lint_claude_layer.py",
+  "old": "            if rel not in listed:",
+  "new": "            if False:",
+  "test": "tests/claude_layer/test_lint_claude_layer.py::test_check_script_without_a_mutation_fails",
+  "what": "a script with no mutation passes"
+ },
+ {
+  "id": "C5-C2",
+  "file": "scripts/lint_claude_layer.py",
+  "old": "    \"deliberate break made a named test fail\",         # checks can fail (C5, Anant 2026-11-28)\n",
+  "new": "",
+  "test": "tests/claude_layer/test_lint_claude_layer.py::test_claude_md_without_the_checks_can_fail_sentence_fails",
+  "what": "the Done means sentence is not required"
+ },
+ {
+  "id": "C5-S3",
+  "file": ".claude/skills/start-phase/scripts/start_phase.sh",
+  "old": "    git -C \"$top\" branch -q -D \"$branch\" 2>/dev/null || true   # worktree add makes the branch before it can fail",
+  "new": "    true",
+  "test": "tests/claude_layer/test_phase_scripts.py::test_start_removes_its_branch_when_the_worktree_cannot_be_made",
+  "what": "a half-made branch is left behind"
+ }
+]
