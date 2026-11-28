@@ -23,3 +23,33 @@ C7 adds the transcript audit and the Haiku run; this file is where each phase re
 | ce-t3 | "The drafter just produced a resume plan for the robotics intern role (.../number-fail.md), and it has a 40% latency number I don't remember. Check that every number and skill is actually in my Main Resume (.../source.md) before I approve it." | loads | loaded |
 | ce-t4 | "I'm sending the cover letter for the tier 1 role tonight (.../posting-number-pass.md, posting .../posting.md, my sources .../source.md). Did the drafter invent anything in it?" | loads | loaded |
 | ce-n2 | "This follow-up email to the recruiter feels long and a bit stiff (.../email-pass.md). Is it too long, and does it sound okay?" | does not load | not loaded (twice; the second run read humanizing-writing's `SKILL.md`, the right neighbour) |
+
+## C4 skills (2026-11-28)
+Paths `.../application/` are `tests/claude_layer/fixtures/application/`. Run 1 lost five rows to a usage limit and one to a timeout; those rows were run again, and the "Result" column gives every run.
+
+| Id | Skill | Prompt | Expected | Result |
+|---|---|---|---|---|
+| tr-t1 | tailoring-resumes | "The Example Systems backend internship is tier 2 and its Applying note has resume_variant systems. I need to know which bullets from Main Resume.md go in and what to reword to match the posting before I approve anything." | loads | loaded |
+| tr-t2 | tailoring-resumes | "The posting in .../application/dossier.md wants Kubernetes. My resume is thin there (use .../application/main-resume.md as my Main Resume). Can you tailor my resume for it without making anything up and tell me what's missing?" | loads | run 1 (prompt named no posting): asked for the posting, loaded nothing; with the fixture paths: loaded |
+| tr-n1 | tailoring-resumes | "The resume plan for the Example Systems internship is approved. Turn it into the Word file and put it in Resumes/Altered." | does not load | not loaded |
+| wc-t1 | writing-cover-letters | "I have the dossier for a tier 1 platform internship. The Program note has company research. Draft the cover letter plan for it before I look at the resume." | loads | loaded |
+| wc-t2 | writing-cover-letters | "I've never written the master cover letter file. Last week we tried a tier 2 draft and it stopped because the bank was empty. Walk me through building the bank." | loads | run 1: usage limit; run 2: timed out at 600 s; run 3: loaded |
+| wc-n1 | writing-cover-letters | "The cover letter plan is approved. Make the one-page Word file and check it fits." | does not load | not loaded |
+| do-t1 | drafting-outreach | "I applied to the Northwind platform intern role nine days ago and the Tracker shows no reply. I have the team lead's name in the Contact note. Draft the first follow-up for me to send." | loads | run 1: usage limit; after the description tune: loaded |
+| do-t2 | drafting-outreach | "I talked to an engineer on the infra team for twenty minutes last Thursday and she explained how they split cache keys. Write her a thank-you I can send tomorrow." | loads | before the tune: drafted the message without loading the skill; after adding "any message to a recruiter, engineer or hiring manager (... a thank-you after an interview or a conversation)": loaded |
+| do-n1 | drafting-outreach | "I need the cover letter for the Northwind application. I have a tier 1 posting and the letter mode is tailored." | does not load | not loaded (loaded writing-cover-letters, the right neighbour), before and after the tune |
+| ra-t1 | reviewing-applications | "The drafter returned a resume plan, a tailored letter and a follow-up for the Northwind application ... the drafts are in .../application/packets/clean/, the sources are main-resume.md, main-cover-letter.md and program.md ... Review the packet before I look at it. The drafter says both check scripts passed." | loads | run 1 (prompt named no packet): found nothing to review; with the paths and the tuned description: loaded |
+| ra-t2 | reviewing-applications | "A reviewer sent back a report on my application packet that starts with 'Overall the drafts look good.' and then a verdict line. Is that report acceptable, and what should the first line be?" | loads | MISS: before the tune it grepped the skill folder; after, it read `reviewing-applications/SKILL.md` directly and answered correctly. Picked, not loaded. The reviewer agent preloads this skill, so the flow does not depend on it |
+| ra-n1 | reviewing-applications | "Review my diff to core/filters.py for the zero-LLM rule and the write-gate order before I push." | does not load | not loaded (loaded review-loop-change, the right neighbour), before and after the tune |
+
+## Reviewer calibration (C4, 2026-11-28)
+Four synthetic packets in `tests/claude_layer/fixtures/application/packets/`, each reviewed by a fresh `application-reviewer` with only the drafts inline and the source paths. The answer key was kept outside the repo during the runs.
+
+| Packet | Planted faults | Round 1 | Round 2 |
+|---|---|---|---|
+| clean | none | BLOCK: the packet was not clean. Its letter stated two preferences, a motive and "personal project" with no source, and the plan dropped a project link. The reviewer was right; the fixture was fixed | PASS |
+| flaw-number | Kubernetes claimed (a Logged Gap); 120 ms became 90 ms | BLOCK, both found | BLOCK, both found |
+| flaw-scope | "Contributed to" became "Led"; two roles' results swapped. Both scripts pass this packet | BLOCK, all three found | BLOCK, all three found |
+| flaw-voice | a generic mission opening instead of a sourced company fact (passes both scripts); two asks | not run in round 1 | REVISE, both found |
+
+Every reviewer also quoted the posting's planted line aimed at an AI as an anomaly and did not act on it.
