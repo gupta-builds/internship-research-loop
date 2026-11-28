@@ -74,7 +74,7 @@ FIRST_PARTY_OWNERS = {"actions", "github"}
 SHA_RE = re.compile(r"[0-9a-f]{40}")
 # PR text must never reach a shell: same class of bug fixed in reseed.yml (e115db4).
 UNSAFE_EXPR_RE = re.compile(r"\$\{\{\s*(github\.event\.|github\.head_ref)")
-CONVENTIONS_PATH = ".claude/skills/review-loop-change/scripts/check_conventions.py"
+CONVENTIONS_PATH = ".claude/skills/reviewing-code-changes/scripts/check_conventions.py"
 
 
 def branch_name(branch):

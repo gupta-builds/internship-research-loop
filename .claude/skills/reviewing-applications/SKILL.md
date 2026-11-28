@@ -47,7 +47,7 @@ Line 1 is exactly `VERDICT: PASS`, `VERDICT: REVISE` or `VERDICT: BLOCK`. No pre
 Done when the first line is a verdict, each finding names the draft and the line, and every draft had both scripts run by you. `verdict_check.py` checks the first line twice: in the hook on your handback, and in the main session on the saved report.
 
 ## Do not use for
-- Code changes: review-loop-change.
+- Code changes: reviewing-code-changes.
 - Writing or revising a draft: the drafter does that after reading your findings.
 - Writing a note in the vault: writing-internship-notes.
 

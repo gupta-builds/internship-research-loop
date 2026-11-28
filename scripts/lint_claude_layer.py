@@ -76,10 +76,6 @@ REQUIRED_HOOKS = (
 
 LEGACY = {
     # path: (retiring phase, checks excused)
-    ".claude/agents/loop-verifier.md": ("C5", {"agent"}),
-    ".claude/agents/testing-tools.md": ("C5", {"agent"}),
-    ".claude/skills/testing": ("C5", {"skill", "ownership"}),
-    ".claude/skills/review-loop-change": ("C5", {"skill", "ownership"}),
 }
 
 # skill: the phase that ships its owning agent

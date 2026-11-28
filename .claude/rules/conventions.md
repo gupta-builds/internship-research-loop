@@ -14,7 +14,7 @@ Applies when you edit the discovery and write path. Adds to CLAUDE.md.
 - Make an eligibility check permissive by default: missing or ambiguous data passes, and only a named negative signal rejects, such as a denylist token like `_NON_US` in `core/filter.py`.
 - Keep the write gate order in `vault_writer/validate.py`: `required_fields`, `not_duplicate`, `cross_source_duplicate`, `url_liveness`, `format_compliance`. Free checks run before the one that makes a network call, and the first failure wins. Put a new check where the cheap ones come first, and say why.
 - Cite real data on every new rule: the posting, company or fixture it was checked against, and the date, in a comment beside it.
-- Before you report done, run `python3 .claude/skills/review-loop-change/scripts/check_conventions.py --against origin/master`, or `/review-loop-change` for the full review.
+- Before you report done, run `python3 .claude/skills/reviewing-code-changes/scripts/check_conventions.py --against origin/master`, or `/review-code` for the full review.
 
 ## Never
 - Never add an LLM SDK import, an LLM HTTP call, or a prompt-shaped string to the unattended path. Add the logic as a rule instead.
