@@ -1779,6 +1779,11 @@
     "signal": null,
     "verdict": "eligible"
   },
+  "SimplifyJobs:f4ef9827-4f9e-4b9b-8359-e2c86ae192c9": {
+    "checked": "2026-11-28",
+    "signal": null,
+    "verdict": "eligible"
+  },
   "SimplifyJobs:f5319b1a-b6a0-42cb-9d68-43dc3a0e2b14": {
     "checked": "2026-08-18",
     "signal": "U.S. citizenship is required",
@@ -2051,6 +2056,11 @@
   },
   "vanshb03:560aaccc-0957-423f-a3bb-7e8c748c2201": {
     "checked": "2026-08-17",
+    "signal": null,
+    "verdict": "eligible"
+  },
+  "vanshb03:595186c8-080f-48f1-93b4-d536fd29b1d1": {
+    "checked": "2026-11-28",
     "signal": null,
     "verdict": "eligible"
   },
