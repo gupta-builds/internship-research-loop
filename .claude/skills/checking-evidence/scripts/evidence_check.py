@@ -114,7 +114,7 @@ SPELLED_RE = re.compile(r"\b(" + "|".join(SPELLED) + r")\b", re.IGNORECASE)
 UNIT_WORD = re.compile(r"\s*(%|percent|per cent|pct|thousand|million|billion|times|x|ms|milliseconds?|"
                        r"seconds?|secs?|minutes?|mins?|kb|mb|gb|tb)(?![\w])", re.IGNORECASE)
 URL = re.compile(r"(?:https?://)?(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:" + "|".join(TLDS) +
-                 r")(?![a-z0-9-])(?:/[^\s)\]>,;\"']*)?", re.IGNORECASE)
+                 r")(?![a-z0-9-])(?:/(?:[^\s)\]>,;\"']*[^\s)\]>,;\"'.!?:])?)?", re.IGNORECASE)   # never ends in . ! ? :
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 NAME_WORD = r"[A-Z](?:[\w+#&'-]|\.(?=\w))*"           # a dot only inside a name (Node.js), never at its end
 CAPITALIZED = re.compile(rf"(?<![\w.]){NAME_WORD}(?:\s+(?:(?:of|and|&|for|de)\s+)?{NAME_WORD})*")

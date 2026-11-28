@@ -228,3 +228,13 @@ def test_counted_noun_beyond_the_window_does_not_bind(tmp_path):
     """counted noun beyond the window does not bind."""
     facts = write(tmp_path, "s.md", "- 5 people joined the lab that year, and later I hired some interns.\n")
     assert run_on(write(tmp_path, "d.md", "- Mentored 5 interns.\n"), facts)[0] == 1
+
+
+#### found in C4: a sentence that ends with a URL
+
+def test_url_at_a_sentence_end_keeps_the_next_word_sentence_initial(tmp_path):
+    """url at a sentence end keeps the next word sentence initial."""
+    facts = write(tmp_path, "s.md", "- Built Log Loader (github.com/jlee-example/log-loader).\n")
+    draft = write(tmp_path, "d.md", "The code is at github.com/jlee-example/log-loader. Your team reads logs too.\n")
+    code, out = run_on(draft, facts, kind="cover")
+    assert code == 0, out                                 # "Your" starts a sentence; the URL drops the period
