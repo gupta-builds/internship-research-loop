@@ -3,7 +3,7 @@ name: review-code
 description: Sends one diff to the code-reviewer agent in a fresh context and shows its verdict and findings. Start it by typing /review-code. Reads only and never edits the code under review.
 disable-model-invocation: true
 argument-hint: [a git ref to diff against, or leave empty for origin/master]
-allowed-tools: Read, Grep, Glob, Agent, Bash(git diff --stat *), Bash(git fetch origin), Bash(python3 .claude/hooks/verdict_check.py --file *), Bash(mktemp *)
+allowed-tools: Read, Grep, Glob, Agent, Bash(git diff --stat *), Bash(git fetch origin), Bash(python3 .claude/hooks/verdict_check.py --file *), Bash(mktemp), Bash(mktemp *)
 ---
 # Review code
 An independent review of the current branch before it ships. The input is: $ARGUMENTS
@@ -20,7 +20,7 @@ Agent rule for the dispatch: pass the diff range and nothing else. Never pass th
 - It returns a report whose first line is `VERDICT: PASS`, `VERDICT: REVISE` or `VERDICT: BLOCK`.
 
 ## Step 2: Check the report
-- Save the report with `mktemp`, then run `python3 .claude/hooks/verdict_check.py --file <report>`. The agent's own hook runs the same check, but a rejection there is not shown to this session, so this command checks again.
+- Make a path with `mktemp`, write the report there with the Write tool (a shell heredoc trips `bash_guard` when the report names a guarded path such as an env file), then run `python3 .claude/hooks/verdict_check.py --file <report>`. The agent's own hook runs the same check, but a rejection there is not shown to this session, so this command checks again.
 - Exit 0: go on. Exit 2: send the report back to `code-reviewer` once, quoting the rejection text. If the second report also exits 2, stop and show Anant both reports. A `VALIDATOR NOT RUN` line is also a stop.
 
 ## Step 3: Show it
