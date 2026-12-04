@@ -409,6 +409,11 @@
     "signal": null,
     "verdict": "eligible"
   },
+  "ApplyGuy:c1f5188b-38d7-4b4e-b480-163b0c677d41": {
+    "checked": "2026-11-29",
+    "signal": null,
+    "verdict": "eligible"
+  },
   "Freehire:data-science-phd-intern-2027-google-7ykbltph": {
     "checked": "2026-08-17",
     "signal": null,
@@ -839,6 +844,11 @@
     "signal": null,
     "verdict": "eligible"
   },
+  "SimplifyJobs:371f3fc2-df75-4478-a3c1-902ce972609f": {
+    "checked": "2026-11-29",
+    "signal": null,
+    "verdict": "eligible"
+  },
   "SimplifyJobs:3affcaac-d7f9-45d1-8139-19defc762e13": {
     "checked": "2026-08-19",
     "signal": null,
@@ -1181,6 +1191,11 @@
   },
   "SimplifyJobs:7bbcfe14-7ce8-4103-b65b-a360fd4a2fa3": {
     "checked": "2026-08-10",
+    "signal": null,
+    "verdict": "eligible"
+  },
+  "SimplifyJobs:7bf38ba6-b6d7-419e-9045-6bc3cf1391d4": {
+    "checked": "2026-11-29",
     "signal": null,
     "verdict": "eligible"
   },
