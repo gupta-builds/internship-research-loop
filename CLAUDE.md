@@ -9,12 +9,12 @@ This repo finds internship postings with a zero-LLM pipeline and prepares applic
 - PR gates against a real PR: `python3 scripts/ci/pr_gates.py --pr N`
 
 ## Done means
-- Code: the tests that exercise the change passed, and the full suite passed. A check that failed to start does not count. If a check cannot run, say which one and why. Do not report the work as done.
+- Code: the tests that exercise the change passed, and the full suite passed. A new or changed check counts only after a deliberate break made a named test fail and the restored file passed. A check that failed to start does not count. If a check cannot run, say which one and why. Do not report the work as done.
 - A note or document: it was written, read back from disk, and its check ran.
 - When it is done and checked, stop and report. Mention extra work at the end instead of doing it.
 
 ## Rules
-- Core code (`core/`, `ingestion/`, `vault_writer/`, `run_pipeline.py`, `recheck.py`) has four conventions. They load from `.claude/rules/conventions.md` when you open those files. Read them before you edit. Run `/review-loop-change` on a diff that touches them.
+- Core code (`core/`, `ingestion/`, `vault_writer/`, `run_pipeline.py`, `recheck.py`) has four conventions. They load from `.claude/rules/conventions.md` when you open those files. Read them before you edit. Run `/review-code` on a diff that touches them.
 - The unattended path never calls an LLM. LLM work happens only in sessions Anant starts.
 - Never run `git add -A` or `git add .`. Add files by name. Never push to `master`. Use `--force-with-lease` only on your own branch.
 - ONLY use `uv`. NEVER use `pip`.
