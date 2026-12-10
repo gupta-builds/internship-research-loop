@@ -60,11 +60,16 @@ REQUIRED_PHRASES = (
     "Never submit an application",                     # never submit
     "send a message",                                  # never send
     "may use only:",                                   # closed source list
+    "deliberate break made a named test fail",         # checks can fail (C5, Anant 2026-11-28)
 )
 SLASH_RE = re.compile(r"`/([a-z][a-z0-9-]*)`")
 
 DENY_REQUIRED = ("Read(.env)", "Read(.env.*)", "Read(/graphify-out/**)", "Edit(/graphify-out/**)")
 PROJECT_DIR = "${CLAUDE_PROJECT_DIR}"
+# every check script must have at least one row in the mutation list that scripts/check_mutations.py runs
+MUTATION_LIST = "tests/claude_layer/mutations.json"
+MUTATION_GLOBS = (".claude/hooks/*.py", ".claude/skills/*/scripts/*.py", ".claude/skills/*/scripts/*.sh",
+                  "scripts/lint_claude_layer.py", "scripts/check_mutations.py")
 # (event, hook script, tools its matcher must cover): a guard that is not registered guards nothing
 REQUIRED_HOOKS = (
     ("PreToolUse", ".claude/hooks/private_path_guard.py",
@@ -76,10 +81,6 @@ REQUIRED_HOOKS = (
 
 LEGACY = {
     # path: (retiring phase, checks excused)
-    ".claude/agents/loop-verifier.md": ("C5", {"agent"}),
-    ".claude/agents/testing-tools.md": ("C5", {"agent"}),
-    ".claude/skills/testing": ("C5", {"skill", "ownership"}),
-    ".claude/skills/review-loop-change": ("C5", {"skill", "ownership"}),
 }
 
 # skill: the phase that ships its owning agent
@@ -354,6 +355,28 @@ def check_shared(skills):
     return out
 
 
+def check_mutations(root):
+    """return findings for check scripts with no mutation row and rows that name a missing file."""
+    try:
+        entries = json.loads((root / MUTATION_LIST).read_text(encoding="utf-8"))
+    # Source: https://docs.python.org/3/library/json.html (JSONDecodeError subclasses ValueError)
+    except (OSError, ValueError) as e:
+        return [(MUTATION_LIST, 0, "mutations", f"mutation list does not load: {e}")]
+    if not isinstance(entries, list) or not entries:
+        return [(MUTATION_LIST, 0, "mutations", "mutation list holds no entries")]
+    listed = {str(e.get("file")) for e in entries if isinstance(e, dict)}
+    out = []
+    for pattern in MUTATION_GLOBS:
+        for path in sorted(root.glob(pattern)):
+            rel = path.relative_to(root).as_posix()
+            if rel not in listed:
+                out.append((rel, 0, "mutations", f"no mutation in {MUTATION_LIST}; add one whose named test fails"))
+    for rel in sorted(listed):
+        if not (root / rel).is_file():
+            out.append((MUTATION_LIST, 0, "mutations", f"a mutation names a missing file: {rel}"))
+    return out
+
+
 #### driver
 
 def excused(finding):
@@ -369,7 +392,7 @@ def lint(root):
     """return the findings for the Claude layer under root, LEGACY excusals applied."""
     skills = skill_names(root)
     found = (check_agents(root, skills) + check_skills(root) + check_ownership(root, skills)
-             + check_instructions(root, skills) + check_settings(root))
+             + check_instructions(root, skills) + check_settings(root) + check_mutations(root))
     return [f for f in found if not excused(f)] + check_legacy(root) + check_pending(skills) + check_shared(skills)
 
 

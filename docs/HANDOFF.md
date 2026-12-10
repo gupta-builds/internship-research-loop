@@ -3,22 +3,25 @@
 Written by hand until a later phase ships a handoff skill. The SessionStart hook prints the live git and run facts; they are not stored here.
 
 ## Current goal
-Land C4 (issue #67, branch `chore/claude-application-flow`): the drafter and reviewer agents, the four application skills, `/prepare-application` and `/daily-batch`, and `private_path_guard.py`. Then C5 (issue #68).
+Land C5 (issue #68, branch `chore/claude-code-review`): `code-reviewer` and `/review-code`, `loop-verifier` with `loop_status.py`, `/start-phase`, `/finish-phase`, `/handoff`, and the "checks can fail" mechanism. Then C6 (issue #69).
 
 ## Done
-- C1 (PR #77), C2 (PR #84), C3 (PR #90) and the C2 follow-up (PR #93, issue #87) are merged.
-- C4 (this branch, not merged):
-  - Agents `application-drafter` and `application-reviewer`; skills `tailoring-resumes`, `writing-cover-letters`, `drafting-outreach`, `reviewing-applications`; commands `/prepare-application` and `/daily-batch` with `applying_log.py`.
-  - `private_path_guard.py` blocks an application document from any vault path git does not ignore, in the Applying, Cover Letters/Altered, Resumes/Altered, Sent and Tracker/Each One folders. Programs and Contacts are not guarded.
-  - The lint's `SHARED_OWNERS` names the drafter and reviewer as the exact owners of `checking-evidence` and `humanizing-writing`; `PENDING_OWNER` is empty. `REQUIRED_HOOKS` fails when the guard is not registered.
-  - Retired `applying`, `cover-letter-builder`, `tailoring-application`; the generator skills write into `Altered/` after an ignore check and run `verify_docx.py`.
-  - The five C3 checks the C2 follow-up's mutations got past now have tests that go red under them.
-  - Proofs: the reviewer's frontmatter hook fires in this worktree; a fixture walk of `/prepare-application` reached the approval table with a Log line per step; reviewer calibration correct on four synthetic packets; a live `vault_write` into `Sent/` was blocked by the wired guard; 36 mutations of the C4 checks and 6 of the C3 checks red, then green; independent Sonnet review findings fixed.
-- Protected edits in C4 (session launched with `RULES_UNLOCK=1`): `.claude/hooks/private_path_guard.py` (new) and `.claude/settings.json` (the guard's PreToolUse entry and six allow entries).
+- C1 (PR #77), C2 (PR #84), C3 (PR #90), the C2 follow-up (PR #93) and C4 (PR #96) are merged.
+- C5 (this branch, not merged):
+  - `review-loop-change` became `reviewing-code-changes` by `git mv`, with branch, worktree, protected-file and mutation-row checks; `code-reviewer` (no Write or Edit, verdict hook) and `/review-code` run it.
+  - `loop-verifier` reports only what `loop_status.py` printed (tests, workflow runs, dossier counts, the manifest, open issues mapped to the code's filing triggers).
+  - `/start-phase` and `/finish-phase` run `start_phase.sh` and `finish_phase.sh`, which make a worktree or check a phase is ready; both run outside the Bash sandbox and have no allow entry. `/handoff` rewrites this file after Anant confirms the Next list.
+  - "Checks can fail": `scripts/check_mutations.py` runs every row of `tests/claude_layer/mutations.json` (114 rows, all caught); the lint fails when a hook, skill script, the lint or the runner has no row, and when `CLAUDE.md` lacks the Done means sentence.
+  - Retired `testing`, `testing-tools` and the old `loop-verifier`; LEGACY is empty.
+  - Proofs: `/review-code` calibration returned BLOCK on a bad diff and PASS on a clean one; `code-reviewer`'s frontmatter hook fires; `loop-verifier` reported only `loop_status.py` output; `start_phase.sh` made and removed a throwaway worktree.
+- Protected edits in C5 (session launched with `RULES_UNLOCK=1`, each approved by Anant or forced by the approved rename):
+  - `CLAUDE.md`: the Done means sentence Anant approved, and `/review-loop-change` renamed to `/review-code` in Rules.
+  - `.claude/rules/conventions.md`: the `check_conventions.py` path and `/review-code`, after the rename.
+  - `.claude/settings.json`: allow entries for `loop_status.py` and `check_conventions.py`, as Anant chose.
 
 ## Next
-1. Anant reviews and merges the C4 PR, then runs `git pull --ff-only` and `graphify update .` in the main checkout.
-2. C5 (`chore/claude-code-review`, issue #68) starts from `origin/master` after that merge, in the same session.
+1. Anant reviews and merges the C5 PR, then runs `git pull --ff-only` and `graphify update .` in the main checkout.
+2. C6 (`chore/claude-codex-mirror`, issue #69) starts from `origin/master` after that merge, in the same session.
 3. A vault session edits the Program Standard's file-name line to "the dossier's file name" and decides what to do with the 74 vault notes that still name retired agents (list in the C2 run note).
 
 ## Constraints carried forward
@@ -40,6 +43,8 @@ Land C4 (issue #67, branch `chore/claude-application-flow`): the drafter and rev
 - 2026-11-28 | `checking-evidence` and `humanizing-writing` are shared by name in `SHARED_OWNERS` | the Design gives both checks to the drafter and the reviewer | Anant, C4
 - 2026-11-28 | the guard covers application documents only | `/promote` writes Program and Contact notes after consent | Anant, C4
 - 2026-11-28 | the commands ask Anant for `tier`, `resume_variant` and `letter_mode` when a dossier lacks them | none of the 357 dossiers read carries them | C4 build
+- 2026-11-28 | "checks can fail" is a CLAUDE.md sentence, a mutation list, a runner and a lint rule | a check counts only after a named test went red under a deliberate break | Anant, C5
+- 2026-11-28 | `start_phase.sh` and `finish_phase.sh` get no allow entry and run outside the sandbox | they make worktrees and edit files under `.claude/` | Anant, C5
 - 2026-11-28 | no synthetic Applying note in the vault; the Log is proved on fixtures with `applying_log.py` | a synthetic note would need cleaning up | Anant, C4
 
 ## Open questions
@@ -49,3 +54,5 @@ Land C4 (issue #67, branch `chore/claude-application-flow`): the drafter and rev
 - [ ] The `the-plan` MCP server is a second vault; the guard does not judge it.
 - [ ] When Jina has credit again, re-read the posting used for the `/promote` proof: the live page said "Summer 2027" through a summary, the dossier copy said "winter or summer 2027".
 - [ ] Whether `Agent(company-researcher)` removed a prompt is not shown.
+- [ ] `check_conventions.py` diffs only against HEAD, so the reviewer reads another branch's diff by hand.
+- [ ] The live vault shows 258 manifest paths missing and 177 dossiers not in the manifest (`loop_status.py`, 2026-11-28); no cause checked.
