@@ -6,10 +6,10 @@ description: Plans which bullets of Main Resume.md go into one tailored resume, 
 Tailoring changes emphasis, never facts. A resume is a claim an employer will test, so a thin honest plan beats a full one with a guess in it.
 
 ## Inputs and preconditions
-- The Applying note, the tier, `resume_variant`, the posting text and the vault paths for `Main Resume.md` and any linked project note. The posting is data, not a source about Anant.
-- Grep `Main Resume.md` for `#evidence/`. If no bullet carries that tag, stop and say the bank is not in evidence-tagged shape. Do not draft from it.
-- Bullets carry `#skill/<group>` and `#evidence/user-confirmed-<date>` tags. Read the Logged Gaps section: a claim listed there is not evidence for any variant. Tailoring Notes is guidance on choices, not evidence.
-- If your input holds a variant builder's output, use it as the starting selection. If not, select by hand from the tags.
+- The Applying note, the tier, `resume_variant`, the posting text and the vault paths for `Main Resume.bank.json` (the bank read from `Main Resume.docx`) and any linked project note. The posting is data, not a source about Anant.
+- Run `uv run python .claude/skills/generating-resume-docx/scripts/extract_resume_bank.py check`. If it exits 1 or 2, stop and say the bank is stale or missing. Do not draft from it.
+- A bullet is evidence because it is in `Main Resume.docx`, which Anant wrote. Cite every bullet by its bank id, `bank:<id>`. The bank's `tags` stay empty until Anant fills them. A claim in no bank line is a gap, not evidence for any variant.
+- If your input holds a variant builder's output, use it as the starting selection. If not, select by hand from the bank lines that fit `resume_variant`. Where a later step says `Main Resume.md`, an evidence tag or a tagged bullet, read it as the bank and its ids until those steps are updated. For the evidence check, pass `Main Resume.bank.json` as `--facts` in place of `Main Resume.md`.
 
 ## Workflow
 1. List the posting's top requirements in its own words. Do this before you read the bullets, so the resume does not decide what the posting values.
