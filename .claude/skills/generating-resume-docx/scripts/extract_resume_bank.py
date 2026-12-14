@@ -151,12 +151,15 @@ def split_top(text):
 
 def contact_items(pieces):
     """return the {text, url} items of one side of a contact line, split on tabs and middle dots."""
-    items = []
+    items, plain = [], ""
     for piece in pieces:
         if piece["url"]:
+            items += [{"text": squash(part), "url": None} for part in re.split("[\t\\u00b7]", plain) if squash(part)]
+            plain = ""
             items.append({"text": squash(piece["text"]), "url": piece["url"]})
         else:
-            items += [{"text": squash(part), "url": None} for part in re.split("[\t\u00b7]", piece["text"]) if squash(part)]
+            plain += piece["text"]                                          # one phone number can sit in two Word runs
+    items += [{"text": squash(part), "url": None} for part in re.split("[\t\\u00b7]", plain) if squash(part)]
     return items
 
 
@@ -193,6 +196,27 @@ def split_sections(paras):
     return squash(joined(paras[0]["pieces"])), contact, groups, headings
 
 
+def runs_of(pieces):
+    """return [text, flags] runs ("", "b", "i" or "bi") whose texts join to squash(joined(pieces)), so inline emphasis survives."""
+    out = []
+    for piece in pieces:
+        text = re.sub(r"\s+", " ", piece["text"])
+        flags = ("b" if piece["bold"] else "") + ("i" if piece["italic"] else "")
+        if out and out[-1][0].endswith(" ") and text.startswith(" "):
+            text = text[1:]                                                  # one space across a run boundary, as squash does
+        if not text:
+            continue
+        if out and out[-1][1] == flags:
+            out[-1][0] += text
+        else:
+            out.append([text, flags])
+    if out:
+        out[0][0] = out[0][0].lstrip()
+        out[-1][0] = out[-1][0].rstrip()
+    out = [run for run in out if run[0]]
+    return out if "".join(run[0] for run in out) == squash(joined(pieces)) else [[squash(joined(pieces)), ""]]
+
+
 def no_bullets(pars, key):
     """refuse a bullet in a section that holds none."""
     if any(par["bullet"] for par in pars):
@@ -205,7 +229,7 @@ def read_education(pars):
     out = []
     for n, par in enumerate(pars, 1):
         left, right = split_at_tab(par["pieces"])
-        out.append({"id": f"edu.{n}", "text": squash(joined(left)), "date": squash(joined(right)) if right else ""})
+        out.append({"id": f"edu.{n}", "text": squash(joined(left)), "date": squash(joined(right)) if right else "", "runs": runs_of(left)})
     return out
 
 
@@ -238,17 +262,16 @@ def read_experience(pars):
 
 
 def read_projects(pars):
-    """return one {id, lead_in, text, tags} per project bullet; the lead-in is the bold start of the bullet."""
+    """return one {id, lead_in, text, tags, runs} per project paragraph; the lead-in is the bold start of the paragraph."""
+    no_bullets(pars, "projects")
     out = []
     for n, par in enumerate(pars, 1):
-        if not par["bullet"]:
-            raise Refusal(f"projects paragraph {n} is not a bullet")
         pieces = par["pieces"]
         bold = 0
         while bold < len(pieces) and (pieces[bold]["bold"] or not pieces[bold]["text"].strip()):
             bold += 1
         out.append({"id": f"proj.{n}", "lead_in": squash(joined(pieces[:bold])).rstrip(":").strip(),
-                    "text": squash(joined(pieces[bold:])), "tags": []})
+                    "text": squash(joined(pieces[bold:])), "tags": [], "runs": runs_of(pieces)})
     return out
 
 

@@ -1332,7 +1332,7 @@
   "file": ".claude/skills/generating-resume-docx/scripts/generate_resume_docx.py",
   "old": "bold=LAYOUT[\"education_bold\"] if kind == \"education\" else True",
   "new": "bold=True",
-  "test": "tests/claude_layer/test_resume_generator.py::test_generated_resume_matches_the_reference_layout",
+  "test": "tests/claude_layer/test_resume_generator.py::test_an_edited_education_line_falls_back_to_the_plain_style",
   "what": "the education line is bold"
  },
  {
@@ -1606,5 +1606,125 @@
   "new": "    except KeyError as e:",
   "test": "tests/claude_layer/test_resume_generator.py::test_resume_is_written_only_where_the_shared_guard_allows_and_main_never_raises",
   "what": "a bank of the wrong shape gives a traceback"
+ },
+ {
+  "id": "RL-80",
+  "file": ".claude/skills/generating-resume-docx/scripts/extract_resume_bank.py",
+  "old": "    no_bullets(pars, \"projects\")\n",
+  "new": "    pass\n",
+  "test": "tests/claude_layer/test_resume_generator.py::test_bank_round_trip_and_a_stale_bank_is_refused_everywhere",
+  "what": "a bullet in the projects section is read as a project"
+ },
+ {
+  "id": "RL-81",
+  "file": ".claude/skills/generating-resume-docx/scripts/generate_resume_docx.py",
+  "old": "runs and \"\".join(text for text, _ in runs) == flat:",
+  "new": "runs:",
+  "test": "tests/claude_layer/test_resume_generator.py::test_generated_resume_matches_the_reference_layout",
+  "what": "an edited project keeps the old emphasis runs"
+ },
+ {
+  "id": "RL-82",
+  "file": ".claude/skills/generating-resume-docx/scripts/generate_resume_docx.py",
+  "old": "add_par(doc, after=LAYOUT[\"project_after\"], left=LAYOUT[\"project_left\"])",
+  "new": "add_par(doc, after=LAYOUT[\"project_after\"])",
+  "test": "tests/claude_layer/test_resume_generator.py::test_generated_resume_matches_the_reference_layout",
+  "what": "project paragraphs lose their left indent"
+ },
+ {
+  "id": "RL-83",
+  "file": ".claude/skills/generating-resume-docx/scripts/extract_resume_bank.py",
+  "old": "        flags = (\"b\" if piece[\"bold\"] else \"\") + (\"i\" if piece[\"italic\"] else \"\")",
+  "new": "        flags = \"\"",
+  "test": "tests/claude_layer/test_resume_generator.py::test_generated_resume_matches_the_reference_layout",
+  "what": "inline bold and italic are dropped from the bank runs"
+ },
+ {
+  "id": "RL-84",
+  "file": ".claude/skills/generating-resume-docx/scripts/generate_resume_docx.py",
+  "old": "bullets = sum(line[\"kind\"] == \"bullet\" for line in lines)",
+  "new": "bullets = sum(line[\"kind\"] in (\"bullet\", \"project\") for line in lines)",
+  "test": "tests/claude_layer/test_resume_generator.py::test_unsafe_plan_is_refused_and_writes_nothing",
+  "what": "project paragraphs count against the bullet ceiling"
+ },
+ {
+  "id": "RL-85",
+  "file": ".claude/skills/generating-resume-docx/scripts/extract_resume_bank.py",
+  "old": "\"runs\": runs_of(left)})",
+  "new": "\"runs\": [[squash(joined(left)), \"\"]]})",
+  "test": "tests/claude_layer/test_resume_generator.py::test_generated_resume_matches_the_reference_layout",
+  "what": "the education line loses its italic degree"
+ },
+ {
+  "id": "RL-86",
+  "file": ".claude/skills/generating-resume-docx/scripts/extract_resume_bank.py",
+  "old": "            plain += piece[\"text\"]",
+  "new": "            plain = piece[\"text\"]",
+  "test": "tests/claude_layer/test_resume_generator.py::test_bank_round_trip_and_a_stale_bank_is_refused_everywhere",
+  "what": "a contact item split across two Word runs loses its first part"
+ },
+ {
+  "id": "RL-87",
+  "file": ".claude/skills/generating-resume-docx/scripts/generate_resume_docx.py",
+  "old": "    return f\"{left} to {right}\" if dated(left) and dated(right) else f\"{left}, {right}\"",
+  "new": "    return f\"{left} to {right}\"",
+  "test": "tests/claude_layer/test_resume_generator.py::test_plain_maps_a_spaced_hyphen_and_dashes_to_words",
+  "what": "a spaced hyphen between words reads as a date range"
+ },
+ {
+  "id": "RL-88",
+  "file": ".claude/skills/generating-resume-docx/scripts/generate_resume_docx.py",
+  "old": "    text = text.translate({0x2018: \"'\", 0x2019: \"'\", 0x201c: '\"', 0x201d: '\"'})          # curly quotes read as pasted text\n",
+  "new": "",
+  "test": "tests/claude_layer/test_resume_generator.py::test_plain_maps_a_spaced_hyphen_and_dashes_to_words",
+  "what": "curly quotes survive into the plan"
+ },
+ {
+  "id": "RL-89",
+  "file": ".claude/skills/generating-resume-docx/scripts/generate_resume_docx.py",
+  "old": "    return text[1:-1].strip() if text.startswith(\"[\") and text.endswith(\"]\") else text",
+  "new": "    return text",
+  "test": "tests/claude_layer/test_resume_generator.py::test_date_text_drops_the_brackets_that_wrap_a_whole_range",
+  "what": "a bracketed date range keeps its brackets"
+ },
+ {
+  "id": "RL-90",
+  "file": ".claude/skills/generating-resume-docx/scripts/generate_resume_docx.py",
+  "old": "{kinds.count('bullet')} bullets",
+  "new": "{kinds.count('bullet') + kinds.count('project')} bullets",
+  "test": "tests/claude_layer/test_resume_generator.py::test_resume_is_written_only_where_the_shared_guard_allows_and_main_never_raises",
+  "what": "the build message counts project paragraphs as bullets"
+ },
+ {
+  "id": "RL-91",
+  "file": ".claude/skills/generating-resume-docx/scripts/generate_resume_docx.py",
+  "old": "\"spacer_after_name\": True,",
+  "new": "\"spacer_after_name\": False,",
+  "test": "tests/claude_layer/test_resume_generator.py::test_generated_resume_matches_the_reference_layout",
+  "what": "the empty paragraph under the name is dropped"
+ },
+ {
+  "id": "RL-92",
+  "file": ".claude/skills/generating-resume-docx/scripts/generate_resume_docx.py",
+  "old": "    color.set(qn(\"w:val\"), LAYOUT[\"link_color\"])\n",
+  "new": "",
+  "test": "tests/claude_layer/test_resume_generator.py::test_generated_resume_matches_the_reference_layout",
+  "what": "links lose their colour"
+ },
+ {
+  "id": "RL-93",
+  "file": ".claude/skills/generating-resume-docx/scripts/generate_resume_docx.py",
+  "old": "bold or None, italic or None                          # an absent",
+  "new": "bold, italic                          # an absent",
+  "test": "tests/claude_layer/test_resume_generator.py::test_a_run_switched_off_carries_no_bold_or_italic_element",
+  "what": "a plain run is written with bold switched off"
+ },
+ {
+  "id": "RL-94",
+  "file": ".claude/skills/generating-resume-docx/scripts/generate_resume_docx.py",
+  "old": "\"left\": 793, \"hanging\": 360}",
+  "new": "\"left\": 288, \"hanging\": 360}",
+  "test": "tests/claude_layer/test_resume_generator.py::test_generated_resume_matches_the_reference_layout",
+  "what": "the bullet indent differs from the reference list"
  }
 ]

@@ -54,13 +54,13 @@ def link(rid, label):
     return f'<w:hyperlink r:id="{rid}"><w:r><w:t>{label}</w:t></w:r></w:hyperlink>'
 
 
-def make_docx(path, extra=""):
+def make_docx(path, extra="", project_bullet=False):
     """write an invented resume package (document.xml and its rels only) and return its path."""
     body = [para(run("Test Person", b=True)),
             para(run("12 Example Road, Sampletown, ST 00000\t"), link("rId1", "LinkedIn")),
-            para(run("555-0100  \u00b7  test.person@example.edu\t"), link("rId2", "Portfolio"), run("  \u00b7  "), link("rId3", "GitHub")),
+            para(run("555-"), run("0100  \u00b7  test.person@example.edu\t"), link("rId2", "Portfolio"), run("  \u00b7  "), link("rId3", "GitHub")),
             para(run("EDUCATION", b=True)),
-            para(run("Bachelor of Science, Computer Science \u2014 Example University\tExpected Spring 2030")),
+            para(run("Bachelor of Science, "), run("Computer Science", i=True), run(" at Example University\tExpected Spring 2030")),
             para(run("SKILLS", b=True)),
             para(run("Languages: ", i=True), run("Python, Go (generics, tooling), SQL")),
             para(run("Tools: ", i=True), run("Docker, Git")),
@@ -72,8 +72,9 @@ def make_docx(path, extra=""):
             para('<w:proofErr w:type="spellStart"/>', '<w:bookmarkStart w:id="0" w:name="b"/><w:bookmarkEnd w:id="0"/>',     # constructs Word writes into real files
                  '<w:r><w:lastRenderedPageBreak/><w:br w:type="page"/></w:r>', run("Led 12 campus tours."), bullet=True),
             para(run("PROJECTS", b=True)),
-            para(run("Print Queue \u2014 Lab Tool:", b=True), run(" a Go queue that hands jobs to idle machines, Kafka \u2192 Redis."), bullet=True),
-            para(run("Notes Bot:", b=True), run(" a small assistant that answers from notes."), bullet=True),
+            para(run("Print Queue \u2014 Lab Tool: ", b=True), run("Idle machines wait while jobs queue", i=True), run(". "), run("Print Queue", b=True),
+                 run(" hands jobs to idle machines, Kafka \u2192 Redis.")),
+            para(run("Notes Bot: ", b=True), run("Notes are hard to search", i=True), run(". A small assistant answers from them."), bullet=project_bullet),
             para(run("CERTIFICATIONS", b=True)),
             para(run("Intro to Git (Example Learning)  \u00b7  Data Ethics (Example Institute)")), extra]
     ns = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"'
@@ -112,13 +113,14 @@ def test_bank_round_trip_and_a_stale_bank_is_refused_everywhere(tmp_path):
     bank = ext.extract(docx)
     assert bank["sha256"] == hashlib.sha256(docx.read_bytes()).hexdigest() and bank["header"]["name"] == "Test Person"
     left_right = [(len(h["left"]), [i["url"] for i in h["right"]]) for h in bank["header"]["lines"]]
+    assert [i["text"] for i in bank["header"]["lines"][1]["left"]] == ["555-0100", "test.person@example.edu"]     # one number in two Word runs
     assert left_right == [(1, ["https://linkedin.example/in/testperson"]), (2, ["http://portfolio.example/", "https://github.example/testperson"])]
     assert [(e["dates"], len(e["bullets"])) for e in bank["experience"]] == [("June \u2013 August 2029", 2), ("September 2028 \u2013 May 2029", 1)]
     assert bank["education"][0]["date"] == "Expected Spring 2030"             # the literal tab split the date off
     assert [s["items"] for s in bank["skills"]] == [["Python", "Go (generics, tooling)", "SQL"], ["Docker", "Git"]]
     assert [p["lead_in"] for p in bank["projects"]] == ["Print Queue \u2014 Lab Tool", "Notes Bot"]
     assert len(bank["certifications"]["items"]) == 2 and all(b["tags"] == [] for e in bank["experience"] for b in e["bullets"])
-    assert ext.forbidden(docx) == {"em dash": [4, 9, 12, 15], "en dash": [9, 12], "arrow": [15], "middle dot": [2, 18], "literal tab": [1, 2, 4, 9, 12]}
+    assert ext.forbidden(docx) == {"em dash": [9, 12, 15], "en dash": [9, 12], "arrow": [15], "middle dot": [2, 18], "literal tab": [1, 2, 4, 9, 12]}
     out = tmp_path / "Main Resume.bank.json"
     assert ext.main(["extract", "--docx", str(docx), "--out", str(out)]) == 0
     first = out.read_bytes()
@@ -136,6 +138,8 @@ def test_bank_round_trip_and_a_stale_bank_is_refused_everywhere(tmp_path):
     for extra in drops:
         with pytest.raises(ext.Refusal):                                          # an unknown heading, or text the extractor would drop
             ext.extract(make_docx(tmp_path / "Odd.docx", extra=extra))
+    with pytest.raises(ext.Refusal, match="projects section holds a bullet"):     # projects are plain paragraphs in the reference
+        ext.extract(make_docx(tmp_path / "Odd.docx", project_bullet=True))
     (tmp_path / "bad.docx").write_text("not a zip", encoding="utf-8")
     deflated, enc = tmp_path / "deflated.docx", tmp_path / "enc.docx"
     with zipfile.ZipFile(make_docx(tmp_path / "Src.docx")) as src, zipfile.ZipFile(deflated, "w", zipfile.ZIP_DEFLATED) as z:
@@ -178,6 +182,9 @@ def test_generated_resume_matches_the_reference_layout(tmp_path):
     paras = doc.paragraphs
     assert [p.text for p in paras if p.text.isupper()] == ["EDUCATION", "SKILLS", "EXPERIENCE", "PROJECTS", "CERTIFICATIONS"]
     name = paras[0]
+    spacer = paras[1]                                                           # the reference leaves one empty paragraph under the name
+    assert spacer.text == "" and not spacer.runs and spacer.paragraph_format.space_after == Twips(20)
+    assert [(t.position, t.alignment) for t in spacer.paragraph_format.tab_stops] == [(Twips(10514), WD_TAB_ALIGNMENT.RIGHT)]
     assert name.alignment == WD_ALIGN_PARAGRAPH.CENTER and name.runs[0].bold and name.runs[0].font.size == Pt(20)
     for p in (p for p in paras if p.text.isupper()):
         assert p.runs[0].bold and p.runs[0].font.size == Pt(11.5)
@@ -192,14 +199,20 @@ def test_generated_resume_matches_the_reference_layout(tmp_path):
     numbering = doc.part.numbering_part.element
     bullets = [p for p in paras if p._p.xpath("./w:pPr/w:numPr")]
     num_ids = {p._p.xpath("string(./w:pPr/w:numPr/w:numId/@w:val)") for p in bullets}
-    assert len(bullets) == 5 and len(num_ids) == 1
+    assert len(bullets) == 3 and len(num_ids) == 1                              # the three experience bullets; projects are plain paragraphs
     abstract = numbering.xpath(f'w:abstractNum[@w:abstractNumId=/w:numbering/w:num[@w:numId="{num_ids.pop()}"]/w:abstractNumId/@w:val]')[0]
     read = lambda path: abstract.xpath(path, namespaces=nsmap)                # a new abstractNum is a plain lxml element
-    assert read("string(w:lvl/w:lvlText/@w:val)") == "\u2022"
-    assert read("string(w:lvl/w:pPr/w:ind/@w:left)") == "288" and read("string(w:lvl/w:pPr/w:ind/@w:hanging)") == "215"
+    assert read("string(w:lvl/w:lvlText/@w:val)") == "\uf0b7" and read("string(w:lvl/w:rPr/w:rFonts/@w:ascii)") == "Symbol"
+    assert read("string(w:lvl/w:pPr/w:ind/@w:left)") == "793" and read("string(w:lvl/w:pPr/w:ind/@w:hanging)") == "360"
     assert all(p.paragraph_format.space_after == Twips(50) and not p.style.name.startswith("List") for p in bullets)
-    lead = [p for p in bullets if p.runs[0].bold]
-    assert [p.runs[0].text for p in lead] == ["Print Queue, Lab Tool:", "Notes Bot:"] and not lead[0].runs[1].bold
+    projects = paras[paras.index(next(p for p in paras if p.text == "PROJECTS")) + 1:-2]
+    assert len(projects) == 2 and not any(p._p.xpath("./w:pPr/w:numPr") for p in projects)
+    assert all(p.paragraph_format.left_indent == Twips(73) and p.paragraph_format.space_after == Twips(50) for p in projects)
+    first, second = projects                                                  # the first changed under plain(), the second kept its runs
+    assert [(r.text, bool(r.bold), bool(r.italic)) for r in first.runs] == [("Print Queue, Lab Tool:", True, False), (" Idle machines wait while jobs queue. Print Queue hands jobs to idle machines, Kafka to Redis.", False, False)]
+    assert [(r.text, bool(r.bold), bool(r.italic)) for r in second.runs] == [("Notes Bot: ", True, False), ("Notes are hard to search", False, True), (". A small assistant answers from them.", False, False)]
+    edu = tabbed[2].runs
+    assert [(r.text, bool(r.italic)) for r in edu[:3]] == [("Bachelor of Science, ", False), ("Computer Science", True), (" at Example University", False)]
     labels = [p for p in paras if p.text.startswith(("Languages", "Tools"))]
     assert all(p.runs[0].italic and not p.runs[1].italic and p.paragraph_format.space_after == Twips(20) for p in labels)
     cert = paras[-1]
@@ -207,10 +220,51 @@ def test_generated_resume_matches_the_reference_layout(tmp_path):
     links = [(h.url, h.text) for p in paras for h in p.hyperlinks]
     assert links == [("https://linkedin.example/in/testperson", "linkedin.example/in/testperson"),
                      ("http://portfolio.example/", "portfolio.example"), ("https://github.example/testperson", "github.example/testperson")]
+    assert all(h.xpath("string(w:r/w:rPr/w:color/@w:val)") == "0000FF" and h.xpath("string(w:r/w:rPr/w:u/@w:val)") == "single" for h in body.xpath(".//w:hyperlink"))
+    assert not body.xpath('.//w:b[@w:val="0"] | .//w:i[@w:val="0"]')           # a flag is absent, never switched off
     assert not doc.tables and not doc.inline_shapes and all(s.header.is_linked_to_previous and s.footer.is_linked_to_previous for s in doc.sections)
     assert not set("\u2014\u2013\u2192\u00b7") & set("\n".join(p.text for p in paras))
     r = subprocess.run([sys.executable, str(SCRIPTS / "verify_docx.py"), str(out), "--kind", "resume"], capture_output=True, text=True)
     assert r.returncode == 0, r.stdout
+
+
+@pytest.mark.parametrize("text, want", [
+    ("Ambassador - Example University", "Ambassador, Example University"), ("[April 2031 - July 2032]", "[April 2031 to July 2032]"),
+    ("[June - August 2031]", "[June to August 2031]"), ("Fall 2025 - Present", "Fall 2025 to Present"), ("555-010-0100", "555-010-0100"),
+    ("Intern (Field) - Lab, Example University", "Intern (Field), Lab, Example University"), ("Built it \u2014 fast", "Built it, fast"),
+    ("Professor Lee\u2019s group \u201cLab\u201d", "Professor Lee's group \"Lab\"")])
+def test_plain_maps_a_spaced_hyphen_and_dashes_to_words(text, want):
+    """a spaced hyphen between dates reads as 'to', between other words as a comma, and a joined hyphen stays."""
+    assert gen.plain(text) == want
+    assert gen.safety.dash_errors("line", gen.plain(text)) == []
+
+
+@pytest.mark.parametrize("text, want", [("[June - August 2031]", "June to August 2031"), ("[April 2031 \u2013 July 2032]", "April 2031 to July 2032"),
+                                        ("Expected Spring 2030", "Expected Spring 2030"), ("[Spring 2025", "[Spring 2025"), ("", "")])
+def test_date_text_drops_the_brackets_that_wrap_a_whole_range(text, want):
+    """a bracketed date range prints without brackets (the humanizer blocks them as a placeholder); a lone bracket is left for the checks."""
+    assert gen.date_text(text) == want
+
+
+def test_a_run_switched_off_carries_no_bold_or_italic_element():
+    """bold=False and italic=False leave the run without a w:b or w:i element, as the reference's plain runs are."""
+    par = gen.add_par(gen.new_document())
+    gen.add_run(par, "plain", bold=False, italic=False)
+    gen.add_run(par, "marked", bold=True, italic=True)
+    first, second = par._p.xpath("./w:r")
+    assert not first.xpath(".//w:b | .//w:i") and second.xpath(".//w:b") and second.xpath(".//w:i")
+
+
+def test_an_edited_education_line_falls_back_to_the_plain_style(tmp_path):
+    """a plan line whose text differs from the bank loses the bank's runs and prints with no bold and no italic, as the reference's education line does."""
+    docx = make_docx(tmp_path / "Main Resume.docx")
+    bank = ext.extract(docx)
+    plan = gen.skeleton(bank, "ai")
+    plan["education"][0]["text"] = "Bachelor of Science, Computer Science at Example University, edited"
+    out = tmp_path / "Edited DRAFT.docx"
+    gen.build_resume(plan, bank, out, docx, draft=True)
+    line = next(p for p in Document(str(out)).paragraphs if p.text.startswith("Bachelor of Science"))
+    assert [(r.text, bool(r.bold), bool(r.italic)) for r in line.runs][0] == ("Bachelor of Science, Computer Science at Example University, edited", False, False)
 
 
 def pad(plan, bank, words):
@@ -223,7 +277,7 @@ def pad(plan, bank, words):
 def add_bullets(plan, total):
     """add short copies of the first bullet until the plan holds this many bullets."""
     entry = plan["experience"][0]
-    while sum(len(e["bullets"]) for e in plan["experience"]) + len(plan["projects"]) < total:
+    while sum(len(e["bullets"]) for e in plan["experience"]) < total:
         entry["bullets"].append(copy.deepcopy(entry["bullets"][0]) | {"text": "Did one task."})
 
 
@@ -321,6 +375,7 @@ def test_resume_is_written_only_where_the_shared_guard_allows_and_main_never_rai
     plan_file = resumes / "Altered" / "Role - Co.plan.json"
     assert gen.main(["skeleton", str(resumes / "Main Resume.bank.json"), "--variant", "ai", "--out", str(plan_file)]) == 0
     assert gen.main(["build", str(plan_file), "--draft"]) == 0 and (resumes / "Altered" / "Role - Co DRAFT.docx").is_file()
+    assert "3 bullets, 2 project paragraphs" in capsys.readouterr().out         # project paragraphs are not bullets
     assert gen.main(["build", str(plan_file), "--draft"]) == 1 and "exists" in capsys.readouterr().err   # no silent overwrite
     assert gen.main(["build", str(plan_file), "--draft", "--overwrite"]) == 0
     assert gen.main(["build", str(plan_file)]) == 1                                  # a skeleton is unapproved

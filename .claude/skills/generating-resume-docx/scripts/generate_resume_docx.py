@@ -37,7 +37,7 @@ Refusal = safety.Refusal
 REPO = HERE.parents[3]
 APPROVED_FONTS = {"Times New Roman", "Arial", "Calibri", "Garamond", "Helvetica"}   # verify_docx.py reads this
 ONE_PAGE_WORD_CEILING = 490                            # verify_docx.py reads this; Main Resume.docx holds 487
-MAX_BULLETS = 12                                       # Main Resume.docx holds 12 bullets
+MAX_BULLETS = 12                                       # the owner's ceiling; Main Resume.docx holds 10 bullets and 5 project paragraphs
 STATUSES = ("draft", "needs_input", "approved")
 SOURCE_RE = re.compile(r"^(bank:\w[\w.]*|human:[DQ]\d{1,2}|repo:[^:\s][^:]*:\d{4}-\d{2}-\d{2})$")
 SECTIONS = ("education", "skills", "experience", "projects", "certifications")
@@ -48,8 +48,9 @@ LAYOUT = {
     "name_pt": 20, "name_after": 50, "contact_after": 20,
     "heading_pt": 11.5, "heading_before": 130, "heading_after": 60,
     "right_tab": 10514, "entry_after": 20, "education_after": 20, "education_bold": False,
-    "skills_after": 20, "bullet_after": 50, "cert_after": 0,
-    "bullet": {"char": "\u2022", "left": 288, "hanging": 215},
+    "skills_after": 20, "bullet_after": 50, "project_after": 50, "project_left": 73, "cert_after": 0,
+    "bullet": {"char": "\uf0b7", "font": "Symbol", "left": 793, "hanging": 360},    # the list the reference paragraphs use (a U+2022 list is also in its numbering part, unused)
+    "spacer_after_name": True, "link_color": "0000FF",
     "link_text": "url",                               # a link prints its address; the reference prints a label
     "chars_per_em": 0.44, "line_height": 1.15,         # page-fit estimate only
 }
@@ -57,8 +58,21 @@ LAYOUT = {
 
 #### the plan
 
+MONTHS = ("january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december",
+          "spring", "summer", "fall", "winter", "present")
+
+
+def spaced_hyphen(match):
+    """return a spaced ASCII hyphen as 'to' between two date words and as a comma elsewhere."""
+    left, right = match.group(1), match.group(2)
+    dated = lambda word: word[-1:].isdigit() or word[:1].isdigit() or word.strip("[]().,").lower() in MONTHS
+    return f"{left} to {right}" if dated(left) and dated(right) else f"{left}, {right}"
+
+
 def plain(text):
     """return text with each dash, arrow and middle dot the filter refuses mapped to plain words."""
+    text = text.translate({0x2018: "'", 0x2019: "'", 0x201c: '"', 0x201d: '"'})          # curly quotes read as pasted text
+    text = re.sub(r"(\S+)\s+-\s+(\S+)", spaced_hyphen, text)
     text = re.sub(r"\s*\u2014\s*", ", ", text)
     text = re.sub(r"\s+[\u2010-\u2013\u2212]\s+", " to ", text)         # a spaced dash between words or dates
     text = re.sub(r"(?<=\d)\s*[\u2012\u2013]\s*(?=\d)", " to ", text)   # 2024-2025
@@ -66,6 +80,12 @@ def plain(text):
     text = re.sub(r"\s*[\u2192\u2190\u21d2]\s*", " to ", text)
     text = re.sub(r"\s*[\u00b7\u2219\u22c5]\s*", ", ", text)
     return re.sub(r"\s+", " ", text).strip()
+
+
+def date_text(text):
+    """return a date string in plain words, without the square brackets that wrap a whole date range (they read as a placeholder)."""
+    text = plain(text)
+    return text[1:-1].strip() if text.startswith("[") and text.endswith("]") else text
 
 
 def unit(sources, **fields):
@@ -78,9 +98,9 @@ def skeleton(bank, variant):
     return {
         "variant": variant, "bank_sha256": bank["sha256"], "approved_by": None, "approved_on": None,
         "header": unit([f"bank:{bank['header']['id']}"]),
-        "education": [unit([f"bank:{e['id']}"], text=plain(e["text"]), date=plain(e["date"])) for e in bank["education"]],
+        "education": [unit([f"bank:{e['id']}"], text=plain(e["text"]), date=date_text(e["date"])) for e in bank["education"]],
         "skills": [unit([f"bank:{s['id']}"], label=s["label"], items=[plain(i) for i in s["items"]]) for s in bank["skills"]],
-        "experience": [unit([f"bank:{e['id']}"], title=plain(e["title"]), dates=plain(e["dates"]),
+        "experience": [unit([f"bank:{e['id']}"], title=plain(e["title"]), dates=date_text(e["dates"]),
                             bullets=[unit([f"bank:{b['id']}"], text=plain(b["text"])) for b in e["bullets"]]) for e in bank["experience"]],
         "projects": [unit([f"bank:{p['id']}"], lead_in=plain(p["lead_in"]), text=plain(p["text"])) for p in bank["projects"]],
         "certifications": unit([f"bank:{bank['certifications']['id']}"], items=[plain(i) for i in bank["certifications"]["items"]]),
@@ -172,17 +192,30 @@ def contact_text(items):
     return " | ".join(link_display(item) for item in items)
 
 
+def kept_runs(line, items, flat):
+    """return the bank's [text, flags] runs for a plan line whose text is unchanged, else None (the line then gets the plain style)."""
+    for source in line["sources"]:
+        for item in items:
+            runs = item.get("runs")
+            if source == "bank:" + item["id"] and runs and "".join(text for text, _ in runs) == flat:
+                return runs
+    return None
+
+
 def render(plan, bank):
     """return every paragraph of the resume in order: its kind, label, flat text, parts and the strings that need words."""
     head = bank["headings"]
     lines = [{"kind": "name", "label": "name", "text": bank["header"]["name"], "need": [bank["header"]["name"]]}]
+    if LAYOUT["spacer_after_name"]:
+        lines.append({"kind": "spacer", "label": "spacer", "text": "", "need": []})        # the reference has an empty paragraph under the name
     for n, line in enumerate(bank["header"]["lines"], 1):
         flat = contact_text(line["left"]) + ("\t" + contact_text(line["right"]) if line["right"] else "")
         lines.append({"kind": "contact", "label": f"contact line {n}", "text": flat, "left": line["left"], "right": line["right"], "need": [flat]})
     lines.append({"kind": "heading", "label": "heading education", "text": head["education"], "need": [head["education"]]})
     for n, e in enumerate(plan["education"], 1):
         flat = e["text"] + ("\t" + e["date"] if e["date"] else "")
-        lines.append({"kind": "education", "label": f"education {n}", "text": flat, "body": e["text"], "date": e["date"], "need": [e["text"]]})
+        lines.append({"kind": "education", "label": f"education {n}", "text": flat, "body": e["text"], "date": e["date"], "need": [e["text"]],
+                      "runs": kept_runs(e, bank["education"], e["text"])})
     lines.append({"kind": "heading", "label": "heading skills", "text": head["skills"], "need": [head["skills"]]})
     for n, s in enumerate(plan["skills"], 1):
         items = ", ".join(s["items"])
@@ -197,7 +230,8 @@ def render(plan, bank):
     lines.append({"kind": "heading", "label": "heading projects", "text": head["projects"], "need": [head["projects"]]})
     for n, p in enumerate(plan["projects"], 1):
         lines.append({"kind": "project", "label": f"project {n}", "text": f"{p['lead_in']}: {p['text']}", "head": p["lead_in"] + ":",
-                      "body": " " + p["text"], "need": [p["lead_in"], p["text"]]})
+                      "body": " " + p["text"], "need": [p["lead_in"], p["text"]],
+                      "runs": kept_runs(p, bank["projects"], f"{p['lead_in']}: {p['text']}")})
     lines.append({"kind": "heading", "label": "heading certifications", "text": head["certifications"], "need": [head["certifications"]]})
     certs = ", ".join(plan["certifications"]["items"])
     lines.append({"kind": "cert", "label": "certifications", "text": certs, "body": certs, "need": plan["certifications"]["items"] or [""]})
@@ -238,7 +272,7 @@ def check_plan(plan, bank, draft):
     words = sum(safety.word_count(line["text"]) for line in lines)
     if words > ONE_PAGE_WORD_CEILING:
         errors.append(f"the resume holds {words} words, over the ceiling of {ONE_PAGE_WORD_CEILING} words for one page")
-    bullets = sum(line["kind"] in ("bullet", "project") for line in lines)
+    bullets = sum(line["kind"] == "bullet" for line in lines)
     if bullets > MAX_BULLETS:
         errors.append(f"the resume holds {bullets} bullets, over the ceiling of {MAX_BULLETS} bullets")
     return errors
@@ -251,11 +285,11 @@ def fit_warnings(lines):
     spacing = {"name": (0, LAYOUT["name_after"]), "contact": (0, LAYOUT["contact_after"]),
                "heading": (LAYOUT["heading_before"], LAYOUT["heading_after"]), "education": (0, LAYOUT["education_after"]),
                "skills": (0, LAYOUT["skills_after"]), "entry": (0, LAYOUT["entry_after"]), "bullet": (0, LAYOUT["bullet_after"]),
-               "project": (0, LAYOUT["bullet_after"]), "cert": (0, LAYOUT["cert_after"])}
+               "project": (0, LAYOUT["project_after"]), "cert": (0, LAYOUT["cert_after"]), "spacer": (0, LAYOUT["contact_after"])}
     total = 0.0
     for line in lines:
         size = {"name": LAYOUT["name_pt"], "heading": LAYOUT["heading_pt"]}.get(line["kind"], LAYOUT["body_pt"])
-        room = width - (LAYOUT["bullet"]["left"] / 20 if line["kind"] in ("bullet", "project") else 0)
+        room = width - {"bullet": LAYOUT["bullet"]["left"], "project": LAYOUT["project_left"]}.get(line["kind"], 0) / 20
         rows = max(1, math.ceil(len(line["text"].replace("\t", " ")) * size * LAYOUT["chars_per_em"] / room))
         total += rows * size * LAYOUT["line_height"] + sum(spacing[line["kind"]]) / 20
     if total > height:
@@ -270,8 +304,14 @@ def add_run(par, text, size=None, bold=None, italic=None):
     run = par.add_run(text)
     run.font.name = LAYOUT["font"]
     run.font.size = Pt(size or LAYOUT["body_pt"])
-    run.bold, run.italic = bold, italic
+    run.bold, run.italic = bold or None, italic or None                          # an absent flag, never an explicit "off"
     return run
+
+
+def draw_runs(par, runs):
+    """add the bank's runs, each bold, italic or plain as the reference line was."""
+    for text, flags in runs:
+        add_run(par, text, bold="b" in flags or None, italic="i" in flags or None)
 
 
 def add_link(doc, par, url, text):
@@ -279,19 +319,21 @@ def add_link(doc, par, url, text):
     link = OxmlElement("w:hyperlink")
     link.set(qn("r:id"), doc.part.relate_to(url, RT.HYPERLINK, is_external=True))
     link.set(qn("w:history"), "1")
-    run, props, fonts, size, t = (OxmlElement(tag) for tag in ("w:r", "w:rPr", "w:rFonts", "w:sz", "w:t"))
+    run, props, fonts, color, size, under, t = (OxmlElement(tag) for tag in ("w:r", "w:rPr", "w:rFonts", "w:color", "w:sz", "w:u", "w:t"))
     for attr in ("w:ascii", "w:hAnsi"):
         fonts.set(qn(attr), LAYOUT["font"])
+    color.set(qn("w:val"), LAYOUT["link_color"])
     size.set(qn("w:val"), str(int(LAYOUT["body_pt"] * 2)))
+    under.set(qn("w:val"), "single")
     t.text = text
-    props.extend([fonts, size])
+    props.extend([fonts, color, size, under])                                   # schema order: rFonts, color, sz, u
     run.extend([props, t])
     link.append(run)
     par._p.append(link)
 
 
-def add_par(doc, before=0, after=0, align=None, tab=False, num_id=None):
-    """add a paragraph with explicit spacing, an optional right tab stop and an optional bullet list."""
+def add_par(doc, before=0, after=0, align=None, tab=False, num_id=None, left=0):
+    """add a paragraph with explicit spacing, an optional right tab stop, left indent and bullet list."""
     par = doc.add_paragraph()
     if num_id:                                         # numPr goes in first so python-docx puts spacing after it, in schema order
         par._p.get_or_add_pPr().append(parse_xml(f'<w:numPr {nsdecls("w")}><w:ilvl w:val="0"/><w:numId w:val="{num_id}"/></w:numPr>'))
@@ -299,6 +341,8 @@ def add_par(doc, before=0, after=0, align=None, tab=False, num_id=None):
     fmt.space_before, fmt.space_after = Twips(before), Twips(after)
     if align is not None:
         par.alignment = align
+    if left:
+        fmt.left_indent = Twips(left)
     if tab:
         fmt.tab_stops.add_tab_stop(Twips(LAYOUT["right_tab"]), WD_TAB_ALIGNMENT.RIGHT)
     return par
@@ -309,7 +353,8 @@ def add_bullet_list(doc):
     numbering = doc.part.numbering_part.element
     abstract_id = max([int(i) for i in numbering.xpath("w:abstractNum/@w:abstractNumId")] + [0]) + 1
     num_id = max([int(i) for i in numbering.xpath("w:num/@w:numId")] + [0]) + 1
-    b, font = LAYOUT["bullet"], LAYOUT["font"]
+    b = LAYOUT["bullet"]
+    font = b["font"]
     abstract = parse_xml(
         f'<w:abstractNum {nsdecls("w")} w:abstractNumId="{abstract_id}"><w:multiLevelType w:val="hybridMultilevel"/>'
         f'<w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="bullet"/><w:lvlText w:val="{b["char"]}"/><w:lvlJc w:val="left"/>'
@@ -344,6 +389,8 @@ def draw(doc, lines):
         kind = line["kind"]
         if kind == "name":
             add_run(add_par(doc, after=LAYOUT["name_after"], align=WD_ALIGN_PARAGRAPH.CENTER), line["text"], LAYOUT["name_pt"], bold=True)
+        elif kind == "spacer":
+            add_par(doc, after=LAYOUT["contact_after"], tab=True)
         elif kind == "contact":
             par = add_par(doc, after=LAYOUT["contact_after"], tab=bool(line["right"]))
             draw_items(doc, par, line["left"])
@@ -354,7 +401,10 @@ def draw(doc, lines):
             add_run(add_par(doc, LAYOUT["heading_before"], LAYOUT["heading_after"]), line["text"], LAYOUT["heading_pt"], bold=True)
         elif kind in ("education", "entry"):
             par = add_par(doc, after=LAYOUT["education_after" if kind == "education" else "entry_after"], tab=bool(line["date"]))
-            add_run(par, line["body"], bold=LAYOUT["education_bold"] if kind == "education" else True)
+            if line.get("runs"):
+                draw_runs(par, line["runs"])
+            else:
+                add_run(par, line["body"], bold=LAYOUT["education_bold"] if kind == "education" else True)
             if line["date"]:
                 add_run(par, "\t" + line["date"])
         elif kind == "skills":
@@ -364,9 +414,12 @@ def draw(doc, lines):
         elif kind == "bullet":
             add_run(add_par(doc, after=LAYOUT["bullet_after"], num_id=num_id), line["body"])
         elif kind == "project":
-            par = add_par(doc, after=LAYOUT["bullet_after"], num_id=num_id)
-            add_run(par, line["head"], bold=True)
-            add_run(par, line["body"])
+            par = add_par(doc, after=LAYOUT["project_after"], left=LAYOUT["project_left"])
+            if line.get("runs"):
+                draw_runs(par, line["runs"])
+            else:
+                add_run(par, line["head"], bold=True)
+                add_run(par, line["body"])
         else:
             add_run(add_par(doc, after=LAYOUT["cert_after"]), line["body"])
 
@@ -430,7 +483,8 @@ def run_build(args):
     out = pathlib.Path(args.out) if args.out else default_out(plan_path, args.draft)
     warnings = build_resume(plan, bank, out, docx, draft=args.draft, overwrite=args.overwrite)
     words = sum(safety.word_count(line["text"]) for line in render(plan, bank))
-    print(f"wrote {out.name}: {words} words, {sum(line['kind'] in ('bullet', 'project') for line in render(plan, bank))} bullets")
+    kinds = [line["kind"] for line in render(plan, bank)]
+    print(f"wrote {out.name}: {words} words, {kinds.count('bullet')} bullets, {kinds.count('project')} project paragraphs")
     for warning in warnings:
         print(f"WARNING {warning}")
     if args.draft:
