@@ -16,7 +16,6 @@ from docx.oxml.ns import nsdecls
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / ".claude/skills/generating-resume-docx/scripts/verify_docx.py"
-GEN = ROOT / ".claude/skills/generating-resume-docx/scripts/generate_resume_docx.py"
 # a 1x1 transparent PNG, synthetic
 PNG = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=")
 BODY = ("Jordan Lee", "jordan.lee@example.edu | github.com/jlee-example",
@@ -54,24 +53,7 @@ def save(doc, tmp_path, name="d.docx"):
     return path
 
 
-#### the proof: a DOCX the existing generator wrote from a synthetic plan passes
-
-def test_generator_output_passes(tmp_path):
-    """generator output passes."""
-    gen = load("generate_resume_docx", GEN)
-    plan = gen.ResumePlan(
-        name="Jordan Lee", contact_line="612-555-0143 | jordan.lee@example.edu | github.com/jlee-example",
-        education="B.S. Computer Science, Example State University. Expected May 2027.",
-        skills=[("Languages", "Python, Go, TypeScript"), ("Data", "PostgreSQL, Redis")],
-        experience=[gen.Entry(header="Software Engineering Intern, Acme Robotics Inc., Jun 2024 to Aug 2024",
-                              bullets=["Reduced telemetry API latency by 4 percent.", "Mentored 3 interns."])],
-        projects=[gen.Entry(header="Print Queue", bullets=["Built a print queue in Go."])],
-    )
-    path = tmp_path / "resume.docx"
-    assert gen.build_resume(plan, str(path)) == []
-    code, out, _ = verify(path)
-    assert code == 0 and out == ("0 finding(s)\npage count not verified\n"
-                                 "not checked: font size, colour, section names, date format\n")
+#### the proof that generator output passes lives in test_resume_generator.py, which runs this check on a built resume
 
 
 def test_plain_letter_passes_as_cover(tmp_path):
@@ -142,11 +124,11 @@ def test_each_kind_uses_its_generators_word_ceiling(tmp_path):
     """each kind uses its generators word ceiling."""
     long_resume = save(plain_doc(lines=BODY + ("word " * 560,)), tmp_path, "r.docx")
     code, out, _ = verify(long_resume)
-    assert code == 1 and "at most 550 words" in out
+    assert code == 1 and "at most 490 words" in out
     long_letter = save(plain_doc(lines=BODY + ("word " * 430,)), tmp_path, "c.docx")
     code, out, _ = verify(long_letter, "cover")
     assert code == 1 and "at most 420 words" in out             # review finding 6: the cover ceiling was dropped
-    assert "[length]" not in verify(long_letter)[1]              # 441 words is within a resume's 550
+    assert "[length]" not in verify(long_letter)[1]              # 441 words is within a resume's 490
 
 
 def test_empty_text_layer_fails(tmp_path):
@@ -231,8 +213,8 @@ def resume_of(tmp_path, words):
 
 def test_resume_at_the_word_ceiling_passes(tmp_path):
     """resume at the word ceiling passes."""
-    assert "[length]" not in verify(resume_of(tmp_path, 550))[1]
-    assert "at most 550 words" in verify(resume_of(tmp_path, 551))[1]
+    assert "[length]" not in verify(resume_of(tmp_path, 490))[1]
+    assert "at most 490 words" in verify(resume_of(tmp_path, 491))[1]
 
 
 def padded(tmp_path, size):
