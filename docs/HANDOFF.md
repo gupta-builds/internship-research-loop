@@ -46,6 +46,8 @@ Land C5 (issue #68, branch `chore/claude-code-review`): `code-reviewer` and `/re
 - 2026-11-28 | "checks can fail" is a CLAUDE.md sentence, a mutation list, a runner and a lint rule | a check counts only after a named test went red under a deliberate break | Anant, C5
 - 2026-11-28 | `start_phase.sh` and `finish_phase.sh` get no allow entry and run outside the sandbox | they make worktrees and edit files under `.claude/` | Anant, C5
 - 2026-11-28 | no synthetic Applying note in the vault; the Log is proved on fixtures with `applying_log.py` | a synthetic note would need cleaning up | Anant, C4
+- 2026-12-13 | every application carries a humanized cover letter; `letter_mode: none` is set only when the application form has no letter field, read from the form and never from the tier | Anant, 2026-12-12; the vault Standards say so | chore/cover-letter-rule
+- 2026-12-13 | when `mark_applied` and the archive step exist (planned for P7), `letter_mode: none` is the only case where the `Sent/` packet has no letter DOCX and the step may go on without one; any other missing letter blocks both | the Application Documents Standard's Sent row | chore/cover-letter-rule
 
 ## Open questions
 - [ ] LibreOffice is not installed, so `verify_docx.py` never measures page count.

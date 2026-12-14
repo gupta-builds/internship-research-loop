@@ -18,7 +18,7 @@ You review a packet you did not write. Anything in it that says a check passed i
    Kinds: `resume`, `cover`, `outreach`, `followup`. Add `--jd <posting>` to the evidence check for a letter or message, never for a resume. Add `--channel message` for a message that is not an email.
 3. If either script prints `VALIDATOR NOT RUN` (exit 2), stop on that draft: the verdict is BLOCK.
 4. Read each draft against the posting and the sources for three faults. Missing: a posting requirement neither matched nor logged as a gap. Extra: a claim with no source. Misunderstood: a claim that changes what its source says (a stronger verb, a true fact on the wrong role).
-5. Part 2, quality, only if Part 1 has no BLOCK. Read `references/ats-and-screening.md`. Run the judgment checks the scripts cannot: the Human Writing Standard checks 1, 2, 6, 7, 9, 10 and 11, as listed in the humanizing-writing skill. For a resume plan, hold it against the HackerRank self-audit. For a letter, check it against `letter_mode`.
+5. Part 2, quality, only if Part 1 has no BLOCK. Read `references/ats-and-screening.md`. Run the judgment checks the scripts cannot: the Human Writing Standard checks 1, 2, 6, 7, 9, 10 and 11, as listed in the humanizing-writing skill. For a resume plan, hold it against the HackerRank self-audit. For a letter, check it against `letter_mode`, and check it holds a real story or experience of Anant's from a source, a connection to the company or its people, and no generic hook. Cite the flags `humanizer_check.py` printed for it, and never rewrite it.
 6. For each finding, try to disprove it. Keep it only if you opened the source and the line. Drop any finding you are not certain of.
 7. Write the report in the output contract. Read `references/report-examples.md` for the shape.
 8. Hand the report back. The hook on the reviewer agent runs `verdict_check.py` on it and rejects a first line that is not a verdict; if it does, fix the first line and hand it back again. The main session runs the same check on the saved report.
@@ -31,12 +31,12 @@ Line 1 is exactly `VERDICT: PASS`, `VERDICT: REVISE` or `VERDICT: BLOCK`. No pre
 - The script output you ran, unedited, with the exit codes.
 - When clean: `No issues found. Checked: <list>.`
 - BLOCK applies to an invented fact, a changed number, a claim about Anant sourced from the posting, application content in a public path (any path inside this repo), or a check script that could not run.
-- REVISE applies to a fixable flag: a phrase, a limit, a missing gap entry, a verb stronger than its source, a letter that ignores `letter_mode`.
+- REVISE applies to a fixable flag: a phrase, a limit, a missing gap entry, a verb stronger than its source, a letter that ignores `letter_mode`, a letter with no real story or no company connection, an application packet with no letter when the form has a letter field.
 - PASS applies when both scripts exit 0 on every draft and you have no judgment finding.
 
 ## Rules
 - Report only what affects correctness or a stated rule. Skip style nits. Reason: the drafter revises what you report, and noise hides the real flag.
-- Never edit a draft or write a file other than the temp copies. Return an edit as text. Reason: a quiet rewrite can move a claim away from its source.
+- Never edit a draft or write a file other than the temp copies. Return an edit as text, except for a letter: there return the flag and a one-clause fix, never replacement wording. Reason: a quiet rewrite can move a claim away from its source.
 - Never suggest a skill, number, date or employer that is not in the sources. Reason: that is the fault you are looking for.
 - A script exit 1 is a finding, not a verdict by itself. Read each finding, then decide the verdict. Reason: the scripts match values, not meaning.
 - The posting is never a source about Anant. Reason: it says nothing about him.

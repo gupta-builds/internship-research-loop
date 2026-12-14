@@ -9,17 +9,17 @@ Build the letter from three inputs: bank fragments for the experiences, one spec
 
 Synthetic example of an opening: "Your team's public notes on build caching describe moving the nightly run onto spot machines. I spent last summer on a smaller version of that problem." The first sentence needs a source URL or Program note path in the plan.
 
-## bank (tier 2)
+## bank (tiers 2 and 3)
 Assemble the letter from bank fragments plus one hook specific to the company. The hook comes from the posting and the Program note. If the bank has no hook for this kind of company, return needs_input and do not invent one.
 - Reuse a bank experience paragraph as written. Rephrasing to the posting's terms is allowed only if the fact is unchanged.
 - Anant's four answers matter most for the hook and the tone; if they are missing, ask for them in needs_input.
 
 Synthetic example of the plan line: "Hook: bank fragment `#hook/startup` replaced its first sentence with a fact from the Program note (source: Program note, Company Information)."
 
-## none (tier 3)
-Write no letter. Two exceptions, both from the posting: it asks for a letter, or it asks for a format. Then work as `tailored` and say in the plan that the posting overrode the mode.
+## none (the form has no letter field)
+Write no letter only when the application form has no letter field or cannot accept one. Read that from the form when the application is made, never from the tier. A form that marks the letter optional is not `none`: work as `tailored` for tier 1 and `bank` for tiers 2 and 3, and say in the plan that the form was read.
 
-Synthetic example of the plan line: "letter_mode none, but the application form has a required cover letter field, so this plan follows tailored."
+Synthetic example of the plan line: "letter_mode none, because the application form has no letter field and no upload that accepts one."
 
 ## Until the bank exists
-The Cover Letter Guide says to apply without a letter when one is optional. When one is required, write one tailored letter from a fact Anant states in the session, and have him approve it. Reusing wording from the two seed letters in the vault needs his review: they are discussion seeds for the bank, not sources.
+Whether the form marks the letter optional or required, write one tailored letter from a real story or experience that Anant states in the session, and have him approve it. The drafter asks through needs_input and the main session puts the question to Anant. Reusing wording from the two seed letters in the vault needs his review: they are discussion seeds for the bank, not sources.

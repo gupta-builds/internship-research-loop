@@ -17,10 +17,10 @@ These rules live in the vault. This file says where each is and how the reviewer
 - Do not claim the rubric proves how a target company scores. The note calls it strong evidence about screening logic, not proof for one employer.
 
 ## Letter: the letter-mode rule
-- Source: the same Rules table, the row that starts "The letter follows `letter_mode`".
+- Source: the same Rules table, the row that starts "Every application carries a cover letter", and the row after it on humanized letters.
 - `tailored`: the letter opens with something specific to the company and uses real experiences from the sources.
 - `bank`: assembled from `Main Cover Letter.md` fragments, with one company hook that cites its source.
-- `none`: no letter is expected unless the posting or the form asks for one. A posting that asks for a letter or a format overrides the mode.
+- `none`: set only when the application form has no letter field or cannot accept one, read from the form and never from the tier. Every other application needs a letter, so a missing one is a REVISE finding. A posting that asks for a particular letter format overrides the default format.
 - The letter length limit is in the Standard's Letter bank and is enforced by `humanizer_check.py` through `.claude/skills/humanizing-writing/scripts/data/limits.json`. Report a limit finding as the script printed it. A plan may state a reason to differ: pass that reason on, and leave the decision to Anant.
 - A letter must not contain a line about passion for the mission, or a placeholder filled with a plausible fragment.
 
