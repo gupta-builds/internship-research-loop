@@ -802,7 +802,7 @@
  {
   "id": "C5-D2",
   "file": ".claude/skills/generating-cover-letter-docx/scripts/generate_cover_letter_docx.py",
-  "old": "    normal_style.font.name = plan.font",
+  "old": "    normal_style.font.name = layout[\"font\"]",
   "new": "    normal_style.font.name = \"Comic Sans MS\"",
   "test": "tests/claude_layer/test_verify_docx.py::test_cover_generator_output_passes",
   "what": "cover font ignores the plan"
@@ -910,5 +910,69 @@
   "new": "    true",
   "test": "tests/claude_layer/test_phase_scripts.py::test_start_removes_its_branch_when_the_worktree_cannot_be_made",
   "what": "a half-made branch is left behind"
+ },
+ {
+  "id": "CL-1",
+  "file": ".claude/skills/generating-cover-letter-docx/scripts/generate_cover_letter_docx.py",
+  "old": "            p.paragraph_format.first_line_indent = Inches(layout[\"first_line_indent_in\"])",
+  "new": "            pass",
+  "test": "tests/claude_layer/test_cover_letter_docx.py::test_letter_renders_the_reference_layout",
+  "what": "body paragraphs lose the first-line indent"
+ },
+ {
+  "id": "CL-2",
+  "file": ".claude/skills/generating-cover-letter-docx/scripts/generate_cover_letter_docx.py",
+  "old": "        if not sources:",
+  "new": "        if False:",
+  "test": "tests/claude_layer/test_cover_letter_docx.py::test_unsafe_plan_is_refused_and_only_a_named_draft_preview_skips_approval",
+  "what": "a paragraph with no sources is written"
+ },
+ {
+  "id": "CL-3",
+  "file": ".claude/skills/generating-cover-letter-docx/scripts/generate_cover_letter_docx.py",
+  "old": "    if not draft and not (isinstance(approver, str) and approver.strip()):",
+  "new": "    if False:",
+  "test": "tests/claude_layer/test_cover_letter_docx.py::test_unsafe_plan_is_refused_and_only_a_named_draft_preview_skips_approval",
+  "what": "a letter is written with no approver"
+ },
+ {
+  "id": "CL-4",
+  "file": ".claude/skills/generating-cover-letter-docx/scripts/generate_cover_letter_docx.py",
+  "old": "    if body > BODY_WORD_CEILING:",
+  "new": "    if False:",
+  "test": "tests/claude_layer/test_cover_letter_docx.py::test_unsafe_plan_is_refused_and_only_a_named_draft_preview_skips_approval",
+  "what": "the body word ceiling is not enforced"
+ },
+ {
+  "id": "CL-5",
+  "file": ".claude/skills/generating-cover-letter-docx/scripts/generate_cover_letter_docx.py",
+  "old": "    if path == REPO or REPO in path.parents:",
+  "new": "    if False:",
+  "test": "tests/claude_layer/test_cover_letter_docx.py::test_letter_is_written_only_outside_the_repo_and_only_to_an_ignored_path",
+  "what": "a letter can be written inside the public repo"
+ },
+ {
+  "id": "CL-6",
+  "file": ".claude/skills/generating-cover-letter-docx/scripts/generate_cover_letter_docx.py",
+  "old": "    if r.returncode == 1:",
+  "new": "    if False:",
+  "test": "tests/claude_layer/test_cover_letter_docx.py::test_letter_is_written_only_outside_the_repo_and_only_to_an_ignored_path",
+  "what": "a path git does not ignore, or a tracked one, is written"
+ },
+ {
+  "id": "CL-7",
+  "file": ".claude/skills/generating-cover-letter-docx/scripts/generate_cover_letter_docx.py",
+  "old": "DASH_RE = re.compile(r\"[\\u2010-\\u2015\\u2212]|\\s-+\\s|-{2,}\")",
+  "new": "DASH_RE = re.compile(r\"[\\u2012-\\u2015]|\\s--?\\s\")",
+  "test": "tests/claude_layer/test_cover_letter_docx.py::test_unsafe_plan_is_refused_and_only_a_named_draft_preview_skips_approval",
+  "what": "a Unicode hyphen, a minus or a double hyphen passes as text"
+ },
+ {
+  "id": "CL-8",
+  "file": ".claude/skills/generating-cover-letter-docx/scripts/generate_cover_letter_docx.py",
+  "old": "        elif status != \"approved\" and not draft:",
+  "new": "        elif status != \"approved\":",
+  "test": "tests/claude_layer/test_cover_letter_docx.py::test_unsafe_plan_is_refused_and_only_a_named_draft_preview_skips_approval",
+  "what": "a draft preview is refused for an unapproved paragraph"
  }
 ]
