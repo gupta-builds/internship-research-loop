@@ -974,5 +974,261 @@
   "new": "        elif status != \"approved\":",
   "test": "tests/claude_layer/test_cover_letter_docx.py::test_unsafe_plan_is_refused_and_only_a_named_draft_preview_skips_approval",
   "what": "a draft preview is refused for an unapproved paragraph"
+ },
+ {
+  "id": "RL-1",
+  "file": ".claude/skills/generating-resume-docx/scripts/docx_safety.py",
+  "old": "    bad_dash = any(is_dash(c) for c in text)",
+  "new": "    bad_dash = False",
+  "test": "tests/claude_layer/test_docx_safety.py::test_each_rule_refuses_its_unsafe_value",
+  "what": "a Unicode dash, minus or fullwidth hyphen is accepted"
+ },
+ {
+  "id": "RL-2",
+  "file": ".claude/skills/generating-resume-docx/scripts/docx_safety.py",
+  "old": "re.fullmatch(\"-+\", token) or ",
+  "new": "False or ",
+  "test": "tests/claude_layer/test_docx_safety.py::test_each_rule_refuses_its_unsafe_value",
+  "what": "a lone or leading hyphen is accepted"
+ },
+ {
+  "id": "RL-3",
+  "file": ".claude/skills/generating-resume-docx/scripts/docx_safety.py",
+  "old": "(\"--\" in token and not URL_TOKEN.fullmatch(token.strip(\"()[],.;:\")))",
+  "new": "(\"--\" in token)",
+  "test": "tests/claude_layer/test_docx_safety.py::test_each_rule_refuses_its_unsafe_value",
+  "what": "a double hyphen inside a URL is refused"
+ },
+ {
+  "id": "RL-4",
+  "file": ".claude/skills/generating-resume-docx/scripts/docx_safety.py",
+  "old": "    if ARROWS.search(text):",
+  "new": "    if False:",
+  "test": "tests/claude_layer/test_docx_safety.py::test_each_rule_refuses_its_unsafe_value",
+  "what": "an arrow is accepted"
+ },
+ {
+  "id": "RL-5",
+  "file": ".claude/skills/generating-resume-docx/scripts/docx_safety.py",
+  "old": "or any(n in folded for n in BANNED_NAMES):",
+  "new": "or False:",
+  "test": "tests/claude_layer/test_docx_safety.py::test_each_rule_refuses_its_unsafe_value",
+  "what": "a model name can be the approver"
+ },
+ {
+  "id": "RL-6",
+  "file": ".claude/skills/generating-resume-docx/scripts/docx_safety.py",
+  "old": "        datetime.date.fromisoformat(approved_on)",
+  "new": "        pass",
+  "test": "tests/claude_layer/test_docx_safety.py::test_each_rule_refuses_its_unsafe_value",
+  "what": "an impossible approval date is accepted"
+ },
+ {
+  "id": "RL-7",
+  "file": ".claude/skills/generating-resume-docx/scripts/docx_safety.py",
+  "old": "and 0 <= words[0] <= words[1] <= ceiling)",
+  "new": "and True)",
+  "test": "tests/claude_layer/test_docx_safety.py::test_each_rule_refuses_its_unsafe_value",
+  "what": "a word range of any size is accepted"
+ },
+ {
+  "id": "RL-8",
+  "file": ".claude/skills/generating-resume-docx/scripts/docx_safety.py",
+  "old": "    return len(visible(text).split())",
+  "new": "    return len(str(text or \"\").split())",
+  "test": "tests/claude_layer/test_docx_safety.py::test_words_are_counted_without_hidden_characters_and_a_deep_or_odd_plan_is_refused",
+  "what": "zero-width characters count as words"
+ },
+ {
+  "id": "RL-9",
+  "file": ".claude/skills/generating-resume-docx/scripts/docx_safety.py",
+  "old": "    return [] if word_count(text) else [f\"{label} has no visible words\"]",
+  "new": "    return []",
+  "test": "tests/claude_layer/test_docx_safety.py::test_words_are_counted_without_hidden_characters_and_a_deep_or_odd_plan_is_refused",
+  "what": "a whitespace-only line is accepted"
+ },
+ {
+  "id": "RL-10",
+  "file": ".claude/skills/generating-resume-docx/scripts/docx_safety.py",
+  "old": "            if depth > limit:",
+  "new": "            if False:",
+  "test": "tests/claude_layer/test_docx_safety.py::test_words_are_counted_without_hidden_characters_and_a_deep_or_odd_plan_is_refused",
+  "what": "a deeply nested plan is accepted"
+ },
+ {
+  "id": "RL-11",
+  "file": ".claude/skills/generating-resume-docx/scripts/docx_safety.py",
+  "old": "    except (ValueError, RecursionError) as e:                # bad UTF-8, bad JSON, or a list too deep to parse",
+  "new": "    except ValueError as e:",
+  "test": "tests/claude_layer/test_docx_safety.py::test_words_are_counted_without_hidden_characters_and_a_deep_or_odd_plan_is_refused",
+  "what": "a very deeply nested plan raises a traceback"
+ },
+ {
+  "id": "RL-12",
+  "file": ".claude/skills/generating-resume-docx/scripts/docx_safety.py",
+  "old": "    if path.is_dir():",
+  "new": "    if False:",
+  "test": "tests/claude_layer/test_docx_safety.py::test_output_path_guard_allows_only_new_ignored_files_outside_this_repo",
+  "what": "a directory is taken as the output file"
+ },
+ {
+  "id": "RL-13",
+  "file": ".claude/skills/generating-resume-docx/scripts/docx_safety.py",
+  "old": "    if path.exists() and not overwrite:",
+  "new": "    if False:",
+  "test": "tests/claude_layer/test_docx_safety.py::test_output_path_guard_allows_only_new_ignored_files_outside_this_repo",
+  "what": "an existing file is overwritten silently"
+ },
+ {
+  "id": "RL-14",
+  "file": ".claude/skills/generating-resume-docx/scripts/docx_safety.py",
+  "old": "    path = pathlib.Path(path).resolve()                  # follows symlinks and ..",
+  "new": "    path = pathlib.Path(path).absolute()",
+  "test": "tests/claude_layer/test_docx_safety.py::test_output_path_guard_allows_only_new_ignored_files_outside_this_repo",
+  "what": "a symlink into the repo is not followed"
+ },
+ {
+  "id": "RL-15",
+  "file": ".claude/skills/generating-resume-docx/scripts/docx_safety.py",
+  "old": "here[0] == mine[0] or ",
+  "new": "False or ",
+  "test": "tests/claude_layer/test_docx_safety.py::test_output_path_guard_allows_only_new_ignored_files_outside_this_repo",
+  "what": "a worktree of this repo is not recognised"
+ },
+ {
+  "id": "RL-16",
+  "file": ".claude/skills/generating-resume-docx/scripts/docx_safety.py",
+  "old": " or (here[1] and here[1] == mine[1])",
+  "new": " or False",
+  "test": "tests/claude_layer/test_docx_safety.py::test_output_path_guard_allows_only_new_ignored_files_outside_this_repo",
+  "what": "a clone of this repo is not recognised"
+ },
+ {
+  "id": "RL-17",
+  "file": ".claude/skills/generating-resume-docx/scripts/docx_safety.py",
+  "old": "elif git(path.parent, \"ls-files\", \"--error-unmatch\", \"--\", path.name).returncode == 0:",
+  "new": "elif False:",
+  "test": "tests/claude_layer/test_docx_safety.py::test_output_path_guard_allows_only_new_ignored_files_outside_this_repo",
+  "what": "a tracked file is not refused as tracked"
+ },
+ {
+  "id": "RL-18",
+  "file": ".claude/skills/generating-resume-docx/scripts/docx_safety.py",
+  "old": "elif git(path.parent, \"check-ignore\", \"-q\", \"--\", path.name).returncode != 0:",
+  "new": "elif False:",
+  "test": "tests/claude_layer/test_docx_safety.py::test_output_path_guard_allows_only_new_ignored_files_outside_this_repo",
+  "what": "a path git does not ignore is written"
+ },
+ {
+  "id": "RL-19",
+  "file": ".claude/skills/generating-resume-docx/scripts/docx_safety.py",
+  "old": "    if draft is not None and draft != (\"DRAFT\" in path.name):",
+  "new": "    if False:",
+  "test": "tests/claude_layer/test_docx_safety.py::test_output_path_guard_allows_only_new_ignored_files_outside_this_repo",
+  "what": "the DRAFT file name rule is not enforced"
+ },
+ {
+  "id": "RL-20",
+  "file": ".claude/skills/generating-resume-docx/scripts/docx_safety.py",
+  "old": "    if path.suffix != suffix:",
+  "new": "    if False:",
+  "test": "tests/claude_layer/test_docx_safety.py::test_output_path_guard_allows_only_new_ignored_files_outside_this_repo",
+  "what": "a wrong file suffix is accepted"
+ },
+ {
+  "id": "RL-58",
+  "file": ".claude/skills/generating-resume-docx/scripts/docx_safety.py",
+  "old": "unicodedata.category(c) not in (\"Cf\", \"Mn\") and c not in FILLERS",
+  "new": "c not in FILLERS",
+  "test": "tests/claude_layer/test_docx_safety.py::test_words_are_counted_without_hidden_characters_and_a_deep_or_odd_plan_is_refused",
+  "what": "a bidi mark or soft hyphen counts as a word"
+ },
+ {
+  "id": "RL-59",
+  "file": ".claude/skills/generating-resume-docx/scripts/docx_safety.py",
+  "old": " and c not in FILLERS)",
+  "new": ")",
+  "test": "tests/claude_layer/test_docx_safety.py::test_words_are_counted_without_hidden_characters_and_a_deep_or_odd_plan_is_refused",
+  "what": "a blank filler character counts as a word"
+ },
+ {
+  "id": "RL-60",
+  "file": ".claude/skills/generating-resume-docx/scripts/docx_safety.py",
+  "old": "    if CONTROL.search(text):",
+  "new": "    if False:",
+  "test": "tests/claude_layer/test_docx_safety.py::test_each_rule_refuses_its_unsafe_value",
+  "what": "a control character reaches the writer"
+ },
+ {
+  "id": "RL-61",
+  "file": ".claude/skills/generating-resume-docx/scripts/docx_safety.py",
+  "old": "(?:\" + LABEL + r\"\\.)+[a-z]{2,}(?:/\\S*)?\"",
+  "new": "[\\w-]+(?:\\.[\\w-]+)+(?:/\\S*)?\"",
+  "test": "tests/claude_layer/test_docx_safety.py::test_each_rule_refuses_its_unsafe_value",
+  "what": "a dot beside a double hyphen passes as a URL"
+ },
+ {
+  "id": "RL-62",
+  "file": ".claude/skills/generating-resume-docx/scripts/docx_safety.py",
+  "old": "unicodedata.normalize(\"NFKC\", visible(name)).casefold()",
+  "new": "name.lower()",
+  "test": "tests/claude_layer/test_docx_safety.py::test_each_rule_refuses_its_unsafe_value",
+  "what": "a hidden or fullwidth model name passes as the approver"
+ },
+ {
+  "id": "RL-63",
+  "file": ".claude/skills/generating-resume-docx/scripts/docx_safety.py",
+  "old": "    host = \"github.com\" if host.lower() == \"ssh.github.com\" else host.lower()",
+  "new": "    host = host.lower()",
+  "test": "tests/claude_layer/test_docx_safety.py::test_words_are_counted_without_hidden_characters_and_a_deep_or_odd_plan_is_refused",
+  "what": "an ssh over 443 clone is not recognised"
+ },
+ {
+  "id": "RL-64",
+  "file": ".claude/skills/generating-resume-docx/scripts/docx_safety.py",
+  "old": "host, path = parts.hostname or \"\", parts.path",
+  "new": "host, path = parts.netloc, parts.path",
+  "test": "tests/claude_layer/test_docx_safety.py::test_words_are_counted_without_hidden_characters_and_a_deep_or_odd_plan_is_refused",
+  "what": "a clone origin with a port is not recognised"
+ },
+ {
+  "id": "RL-65",
+  "file": ".claude/skills/generating-resume-docx/scripts/docx_safety.py",
+  "old": "        raise Unreadable(f\"cannot read the plan",
+  "new": "        raise Refusal(f\"cannot read the plan",
+  "test": "tests/claude_layer/test_docx_safety.py::test_words_are_counted_without_hidden_characters_and_a_deep_or_odd_plan_is_refused",
+  "what": "a missing plan file exits 1 and not 2"
+ },
+ {
+  "id": "RL-66",
+  "file": ".claude/skills/generating-resume-docx/scripts/docx_safety.py",
+  "old": "unicodedata.category(c) == \"Pd\" or",
+  "new": "False or",
+  "test": "tests/claude_layer/test_docx_safety.py::test_words_are_counted_without_hidden_characters_and_a_deep_or_odd_plan_is_refused",
+  "what": "a Unicode dash other than the minus sign passes"
+ },
+ {
+  "id": "RL-73",
+  "file": ".claude/skills/generating-resume-docx/scripts/docx_safety.py",
+  "old": "(\"Cf\", \"Mn\")",
+  "new": "(\"Cf\",)",
+  "test": "tests/claude_layer/test_docx_safety.py::test_words_are_counted_without_hidden_characters_and_a_deep_or_odd_plan_is_refused",
+  "what": "an invisible combining mark counts as a word"
+ },
+ {
+  "id": "RL-74",
+  "file": ".claude/skills/generating-resume-docx/scripts/docx_safety.py",
+  "old": "\"\\u2212\\u2796\\u2043\\u207b\\u208b\"",
+  "new": "\"\"",
+  "test": "tests/claude_layer/test_docx_safety.py::test_each_rule_refuses_its_unsafe_value",
+  "what": "the minus sign and its look-alikes pass as plain text"
+ },
+ {
+  "id": "RL-75",
+  "file": ".claude/skills/generating-resume-docx/scripts/docx_safety.py",
+  "old": "\\u2028\\u2029\\ufffe\\uffff",
+  "new": "",
+  "test": "tests/claude_layer/test_docx_safety.py::test_each_rule_refuses_its_unsafe_value",
+  "what": "a line separator or a noncharacter reaches the writer"
  }
 ]
