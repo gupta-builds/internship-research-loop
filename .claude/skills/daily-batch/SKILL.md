@@ -46,11 +46,11 @@ Log rule: as in /prepare-application, with `daily-batch` as the command: `python
 - For each approved item, set `stage` to `approved` through `note-writer` and log `approval done` with the verdict and the round. Only Anant's word moves a stage. Items not approved stay at `awaiting-approval` with the flags in the Log.
 
 ## Step 7: Documents
-- For each approved item, follow generating-resume-docx, and generating-cover-letter-docx when the letter mode needs one. A file that fails `verify_docx.py` is not linked. Log `documents done` or `documents waiting`.
+- For each approved item, follow generating-resume-docx, and generating-cover-letter-docx unless `letter_mode` is `none`. A file that fails `verify_docx.py` is not linked. Log `documents done` or `documents waiting`.
 - Link the files as /prepare-application Step 5 says, only when they exist, and log `link done`.
 
 ## Step 8: Stop
-- Report what was prepared, what is waiting on Anant, and what failed and why. Do not submit, send or post anything. Apply day is Anant's.
+- Report what was prepared, what is waiting on Anant, and what failed and why. An item with no linked cover letter is not ready unless `letter_mode` is `none`; say so. Do not submit, send or post anything. Apply day is Anant's.
 - Cut short: end with one line `needs_confirmation: {gate} {detail} - {resume}` per unfinished item.
 
 ## Do not use for
