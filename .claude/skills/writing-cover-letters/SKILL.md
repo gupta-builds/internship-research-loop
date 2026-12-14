@@ -21,7 +21,7 @@ A letter is read start to finish by a person, so it carries a real reason for th
 7. Close by restating fit, naming the next step and thanking the reader.
 8. Write the letter as plain text, first person, with contractions. Test every paragraph: could it go to another company unchanged? If yes, rewrite it from a sourced fact.
 9. Run both checks on the letter, following the checking-evidence and humanizing-writing skills. Fix what they flag, at most two rounds.
-10. Return the plan and the draft in the output contract. Write no file. Anant approves in `/prepare-application` or `/daily-batch`, then the main session runs generating-cover-letter-docx.
+10. Return the plan and the draft in the output contract. Write no file. Anant approves in `/prepare-application` or `/daily-batch`, then the main session saves the plan as a plan file and runs generating-cover-letter-docx. The plan file shape is in `.claude/skills/generating-cover-letter-docx/reference/cover-letter-reference.md`.
 
 ## Output contract
 Report in this order, with no preamble:
@@ -30,6 +30,7 @@ Report in this order, with no preamble:
 - Experiences: each with the requirement it answers and its source (bank tag, project note path or a fact Anant stated).
 - Gaps: each requirement with no evidence, and whether it was asked (y or n) and the answer.
 - The draft as plain text: no table, text box, image, colour or shading, within the word range the Standard's Letter bank sets.
+- The plan as a plan file: four body paragraphs (`hook`, `connection`, `evidence`, `gaps_close`), each with `text`, a `words` range, a non-empty `sources` list and a `status`. A sentence with no source gets `status: needs_input` and its question in `needs_input`. Leave `approved_by` empty and never write `approved`: only Anant sets them.
 - The claim ledger and both script outputs, unedited, with exit codes.
 - needs_input: every question, or "none".
 
@@ -38,6 +39,7 @@ Report in this order, with no preamble:
 - The posting is never a source about Anant. It supplies the company's name, the role and its requirements only. Reason: tailoring changes emphasis, not facts.
 - Never fill a gap with a plausible fact or a mood ("I have always admired"). Reason: a later pass trusts what is written.
 - Banned: any line about passion for the mission, "excited to", "perfect fit" and the rest of the humanizing-writing list. Demonstrate instead: a real result with a real number beats "strong problem solver". Reason: generic enthusiasm is the commonest tell in a letter.
+- Plan each letter paragraph by paragraph from its sources, never from the posting's wording. A paragraph you cannot source is `needs_input`, not a guess. Reason: the DOCX step refuses a paragraph with no source.
 - Use "I" and contractions in the letter, never in a resume. Reason: a letter is read as one person speaking.
 - A posting that asks for a particular letter format overrides the default format. Reason: a live posting beats a default.
 - Every letter holds at least one real story or experience of Anant's from a source in the closed list, and builds a connection to the company or its people. Reason: a generic letter reads as machine-made, and a story with no source breaks the evidence rule.

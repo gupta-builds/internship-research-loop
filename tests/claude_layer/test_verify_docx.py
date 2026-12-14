@@ -267,16 +267,9 @@ COVER_GEN = ROOT / ".claude/skills/generating-cover-letter-docx/scripts/generate
 
 def test_cover_generator_output_passes(tmp_path):
     """cover generator output passes."""
+    from test_cover_letter_docx import synthetic_plan                        # the synthetic approved plan lives beside its own tests
     gen = load("generate_cover_letter_docx", COVER_GEN)
-    plan = gen.ContentPlan(                                                  # synthetic letter
-        sender_name="Jordan Lee", contact_line="612-555-0143 | jordan.lee@example.edu | github.com/jlee-example",
-        date="November 28, 2026", recipient_lines=["Hiring Team", "Example Robotics Inc."],
-        greeting="Dear Example Robotics Hiring Team,",
-        paragraphs=["Your team ships a fleet release every two weeks, and I am applying for the intern role.",
-                    "I built a print queue in Go that cut the lab wait from nine minutes to two.",
-                    "In the robotics lab I cut the nightly build from three hours to forty minutes.",
-                    "I would be glad to walk through the code."])
     path = tmp_path / "letter.docx"
-    assert gen.build_cover_letter(plan, str(path)) == []
+    assert gen.build_cover_letter(synthetic_plan(), str(path)) == []
     code, out, _ = verify(path, "cover")
     assert code == 0, out

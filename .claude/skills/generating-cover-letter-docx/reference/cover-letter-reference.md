@@ -1,69 +1,60 @@
 ---
 created: 2026-09-06
+updated: 2026-12-14
 type: reference
-tags: [internship-research-loop, cover-letter, format-rules, example]
+tags: [internship-research-loop, cover-letter, format-rules]
 ---
 
-# Cover letter reference — rules and example, one file
+# Cover letter reference: layout, plan file and rules
 
-Researched live 2026-09-06 to answer a real formatting question before generating a real `.docx`. Follows the same tier discipline the Jarvis vault's `Resume & Cover Letter - ATS Research Log` already uses — (a) primary/official, (b) university career-service guidance, (c) third-party advisory. Content selection (which fragments, which experiences, the opening hook) is **not** this skill's job — that's the Application Documents Standard and the writing-cover-letters skill. This file governs only the physical Word-document format.
+This file governs the Word file only. What a letter says belongs to the writing-cover-letters skill and the Application Documents Standard.
 
-## Correction to an initial assumption — stated plainly
+## Layout (the generator's `LAYOUT`)
 
-Going in, the working assumption was double-spaced text and up to two pages. Real research directly contradicts both:
+Measured 2026-12-14 on Anant's two reference letters (`Cover Letters/Technical Cover Letter.docx` and `Non Technical Cover Letter.docx` in the vault, private). Both agree on every row.
 
-- **One page maximum, not two.** Columbia University SEAS Career Center ("One (1) page document"), National American University ("Keep to one page"), and the vault's own already-sourced Michigan/UT Dallas/Penn State findings all agree. No source supports two pages for an internship-level letter.
-- **Single-spaced within paragraphs, not double-spaced.** National American University: "Single-space your cover letter," with "a space between each paragraph" (a blank line separates paragraphs; the paragraphs themselves are not double-spaced internally). Double-spacing is an academic-essay convention that reads as unprofessional in business correspondence and pushes the letter past one page.
+| Property | Value |
+|---|---|
+| Page and margins | US Letter, 1 inch on every side, one section, one column |
+| Font | Times New Roman 12 pt, no bold, italic or colour, left-aligned |
+| Spacing | 8 pt after every paragraph, line spacing 278 twips (1.16) |
+| Body paragraphs | 0.5 inch first-line indent |
+| Spacers | Two empty paragraphs: before the greeting and before the closing |
+| Never | Header, footer, table, text box, image, hyperlink, field, page break |
 
-## The rules, tiered
+Order: date, recipient lines, spacer, greeting, body paragraphs, spacer, closing, typed name, optional contact line. There is no sender block at the top.
 
-### (b) Columbia University SEAS Career Center — verified live 2026-09-06
-- One (1) page document, Microsoft Word, 8.5" × 11".
-- Font: Times New Roman, Arial, Calibri, or Tahoma — one font throughout, no bold, no italics.
-- Font size: 10-12pt.
-- Structure: 4 or 5 brief paragraphs (Header → Greeting → Introduction → 2-3 example/experience paragraphs → Summation).
-- Closing: "Sincerely," "Kind Regards," "Best," or "Respectfully," followed by the exact name from the resume.
+Two choices where the reference letters vary or are silent:
+- The technical letter leaves its last body paragraph unindented and the non-technical one indents all five. The generator indents every body paragraph.
+- Neither reference letter has a contact line. The Standard's ATS baseline asks for a name and an email, phone or link in the body, so `contact_line` is a required key: a string, or `null` to leave it out on purpose. `verify_docx.py --kind cover` flags a letter with none.
 
-### (b) National American University Career Services — verified live 2026-09-06
-- One page. Single-spaced body. Blank line between the heading block, the greeting, and each paragraph. Left-aligned, 1-inch margins.
-- Printed-letter convention (three lines for a handwritten signature) does not apply — every letter this system produces is a digital `.docx`; the typed name follows the close directly.
+## Mismatch with the Standard (owner decision)
 
-### (b) Already sourced in the vault's own research log / Cover Letter Alteration Standard §7
-Michigan (3-4 paragraphs, one page, font matches resume, 0.5-1in margins), UT Dallas (no templates/text boxes/color, standard fonts, 10.5-12pt), Penn State (block format, same typeface as resume). 250-350 words (Standard §3) is the same one-page constraint stated as a word count.
+The Application Documents Standard and this skill's old description said single-spaced, a blank line between paragraphs, and a typed name followed by the resume header's contact line. The reference letters use an indent, 8 pt after and no contact line. The generator follows the reference letters. The Standard's default length is 250 to 350 words; the generator warns outside 300 to 350 body words because its default shape is four paragraphs. Anant decides whether the Standard changes.
 
-## Closing / signature block — sourced
+## Plan file (JSON, one per letter, private)
 
-"Sincerely," + typed full name + the same phone/email/LinkedIn/GitHub contact line as `Main Resume.md`'s header, mirrored exactly so both documents present identical contact info. A portfolio/GitHub link is explicitly recommended "for software engineering roles" — which is what this project's resume header already carries.
+```json
+{"date": "January 5, 2027", "recipient_lines": ["Hiring Team", "Northwind Robotics"],
+ "greeting": "Dear Northwind Robotics Hiring Team,",
+ "paragraphs": [{"slot": "hook", "text": "...", "words": [60, 90],
+                 "sources": ["fact:F1", "resume:Example entry", "repo:docs/example.md", "url:https://example.com (read 2027-01-05)"],
+                 "status": "draft", "needs_input": ["a question for Anant"]}],
+ "closing": "Sincerely,", "name": "Sam Rivera", "contact_line": null, "approved_by": ""}
+```
 
-## Example — fabricated, format only, never a content source
+- Default shape: four body paragraphs (`hook`, `connection`, `evidence`, `gaps_close`), 300 to 350 body words, ceiling 400. The names are Anant's invented example.
+- `sources` is never empty. Each entry starts with `resume:` (an entry in `Main Resume.md`), `fact:` (an id for a fact Anant stated), `repo:` (a path) or `url:` (a page, with `read YYYY-MM-DD`).
+- `status` is `draft`, `needs_input` or `approved`. `approved_by` mirrors the Applying note's `stage: approved` and holds Anant's name. A text marker cannot show who typed it, so the rule is procedural: fill either only after Anant says he approves this plan, and the Applying note's `stage` stays the authoritative record.
 
-**This is a fabricated example for a fictional person, used only to demonstrate structure.** Never copied into a real letter; the person, company, and every detail are invented for illustration.
+## Rules the generator enforces
 
----
+- Nothing is written unless every paragraph is sourced and `approved`, `approved_by` is set, and no paragraph still has `needs_input`.
+- The one exception is `--draft`: unapproved paragraphs are allowed and the file name must contain `DRAFT`. A final file must not contain it.
+- A paragraph's word count sits inside its own `words` range. The body is at most 400 words.
+- No em dash, en dash or spaced hyphen in any field.
+- The output is never inside this repo, and git must ignore it. A tracked path or a path a public repo could publish is refused.
 
-Jordan Lee
-612-555-0143 · jordan.lee@example.edu · linkedin.com/in/jordanlee-example · github.com/jlee-example
+## Where the older rules came from
 
-September 6, 2026
-
-Hiring Team
-Acme Robotics
-Minneapolis, MN
-
-Dear Acme Robotics Hiring Team,
-
-I'm a Computer Science student at a large public university, and I'm applying for the Software Engineering Intern role on your Perception team. Acme's recent work on low-latency object tracking for warehouse robots is exactly the kind of real-time, resource-constrained systems problem I've spent the last year working on — building a Rust-based logging middleware that captures and structures high-frequency event streams for a university research group, where every added millisecond of processing time was a real cost, not an abstraction.
-
-That project taught me to think about data pipelines the way your Perception team has to: correctness under real-time pressure, not correctness in isolation. I designed the middleware's ingestion layer to structure incoming events without blocking the stream, and built the observability tooling the team now uses daily to catch pipeline stalls before they become data loss. Separately, as a Web Development Intern, I built and deployed a production-facing application end to end — Next.js and React on the frontend, a Strapi backend for dynamic content — which gave me the discipline of shipping something real users depended on.
-
-I also care about the tools I use adding up to a system, not a pile of scripts — most recently by extending my own note-taking setup with a small computer-vision layer to visualize how my ideas connect over time, the same instinct I'd bring to making Acme's own tooling more legible to the next engineer who touches it.
-
-I'd welcome the chance to talk about how this experience maps to what your Perception team needs this summer.
-
-Sincerely,
-Jordan Lee
-612-555-0143 · jordan.lee@example.edu · linkedin.com/in/jordanlee-example · github.com/jlee-example
-
----
-
-Demonstrates: header block (name + one contact line) → date → recipient block → greeting ("Dear \<Company\> Hiring Team," when no named individual is known, never "To Whom It May Concern") → 4 body paragraphs (hook → 1-2 evidence paragraphs → fit paragraph → one-line ask) → close mirroring the header exactly, no blank signature gap (digital `.docx`, not a printed letter).
+Columbia University SEAS Career Center (read 2026-09-06): one page, Times New Roman, Arial, Calibri or Tahoma, 10 to 12 pt, 4 or 5 brief paragraphs. National American University Career Services (read 2026-09-06): one page, left-aligned, 1 inch margins. 250 to 350 words is the Standard's default, sourced in the vault's ATS Research Log. The reference letters outrank these where they differ.

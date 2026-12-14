@@ -38,7 +38,7 @@ Log rule: each step ends with one Log line on the Applying note. Make it with `p
 - Ask Anant to approve the content plan and the humanized draft. Only his word moves `stage` to `approved`, through `note-writer`, with a Log line `approval done` naming the verdict and the round. Approving only the plan leaves `stage` at `awaiting-approval` and the draft waits.
 
 ## Step 4: Documents
-- Follow generating-resume-docx for the approved plan, and generating-cover-letter-docx unless `letter_mode` is `none`. Each skill checks the `Altered/` folder is ignored before it writes and runs `verify_docx.py` after. A file that fails is not linked.
+- Follow generating-resume-docx for the approved plan, and generating-cover-letter-docx unless `letter_mode` is `none`. The letter comes from the approved plan saved as a plan file, and `approved_by` holds Anant's name only after his word at Step 3. Each skill checks the `Altered/` folder is ignored before it writes and runs `verify_docx.py` after. A file that fails is not linked.
 - Overwrite in place until `date_applied` is set. Never name a file `v1` or `v2`. Log `documents done` with the file names, or `documents waiting` with the failure.
 
 ## Step 5: Link

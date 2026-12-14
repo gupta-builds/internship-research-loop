@@ -1,232 +1,210 @@
 #!/usr/bin/env python3
-"""Generate a cover letter .docx that matches this skill's researched format rules.
-
-This script owns FORMAT only (page size, font, spacing, margins, the closing block).
-It does not select content, check evidence, or decide what a letter says — that is
-the Application Documents Standard's job and the writing-cover-letters skill's
-job. This script's only input is an already-approved content plan; it never asks
-"is this true," only "does this fit the page and look like a real business letter."
-
-Rules implemented, each cited in reference/cover-letter-format-rules.md:
-  - One page target (soft-enforced via a word-count warning, not a hard page count,
-    since page rendering depends on the reader's own Word/LibreOffice font metrics).
-  - Times New Roman by default (Arial/Calibri/Tahoma are the other Standard-approved
-    choices — pass --font to use one of them), one font throughout, no bold/italic
-    in body text.
-  - Font size 11 by default (10-12 is the approved range).
-  - Single line spacing within paragraphs, one blank line between paragraphs
-    (implemented as space_after on each paragraph, not literal blank paragraphs).
-  - 1-inch margins on all sides.
-  - Closing: "Sincerely," + typed name + the same contact line as the header --
-    no blank lines reserved for a handwritten signature (this produces a digital
-    .docx for upload/email, never a printed letter).
-
-Usage as a library (the intended real usage -- an agent/skill calls this function
-with a real, human-approved content plan, never fabricates one itself):
-
-    from generate_cover_letter_docx import build_cover_letter, ContentPlan
-    plan = ContentPlan(
-        sender_name="...", contact_line="...", date="...",
-        recipient_lines=["...", "...", "..."], greeting="...",
-        paragraphs=["...", "...", "...", "..."],
-    )
-    build_cover_letter(plan, "Cover Letters/Role - Company.docx")
-
-Usage from the command line (for a demo/self-check only -- see __main__ below):
-    python3 generate_cover_letter_docx.py --demo --out /tmp/demo-cover-letter.docx
 """
+internship-research-loop: generating-cover-letter-docx skill
+Topic: lay one approved, sourced cover letter plan (a JSON file) into a one-page DOCX in the
+layout of Anant's two reference letters. Format only: it never chooses what a letter says.
 
+Usage: python3 generate_cover_letter_docx.py PLAN.json [--out FILE.docx] [--draft]
+--out defaults to $JARVIS_DIR/20_Progress/Internship/Cover Letters/Altered/<plan name>.docx.
+--draft is a preview: unapproved paragraphs are allowed and the file name must contain DRAFT.
+Exit 0 written, 1 refused or a malformed plan (nothing is written), 2 the plan cannot be read or --out is missing.
+
+The plan holds date, recipient_lines, greeting, paragraphs, closing, name, contact_line and
+approved_by. Each paragraph holds slot, text, words ([min, max]), sources and status
+(draft, needs_input or approved). Layout and rules are in reference/cover-letter-reference.md.
+"""
 from __future__ import annotations
 
 import argparse
+import json
+import os
+import pathlib
+import re
+import subprocess
 import sys
-from dataclasses import dataclass, field
 
 try:
     from docx import Document
     from docx.shared import Inches, Pt
-    from docx.enum.text import WD_LINE_SPACING
 except ImportError:
-    print(
-        "python-docx is not installed in this environment. "
-        "Install it (matching internship-research-loop's own requirements.txt "
-        "convention, e.g. `python-docx==1.2.0`) before running this script for real.",
-        file=sys.stderr,
-    )
+    print("python-docx is not installed; run this through `uv run`.", file=sys.stderr)
     raise
 
-APPROVED_FONTS = {"Times New Roman", "Arial", "Calibri", "Tahoma"}
-MIN_FONT_SIZE = 10
-MAX_FONT_SIZE = 12
-# Soft ceiling for a one-page letter at 11-12pt with 1in margins. Real page count
-# depends on the reader's renderer, so this is a warning, never a hard failure --
-# per this whole project's own "disclose a real limitation, don't silently pretend
-# past it" discipline, the script tells the caller when it's likely over a page
-# instead of guessing that it fit.
-ONE_PAGE_WORD_CEILING = 420
+APPROVED_FONTS = {"Times New Roman", "Arial", "Calibri", "Tahoma"}   # verify_docx.py reads this
+ONE_PAGE_WORD_CEILING = 420      # the whole letter; verify_docx.py reads this
+BODY_WORDS_DEFAULT = (300, 350)  # the body alone: a warning outside, not a refusal
+BODY_WORD_CEILING = 400          # the body alone: a refusal above
+REPO = pathlib.Path(__file__).resolve().parents[4]   # .claude/skills/<skill>/scripts/<file>
+
+# the two reference letters, measured 2026-12-14 (US Letter, 1 in margins, Times New Roman 12 pt,
+# 1.16 line spacing, 8 pt after, 0.5 in first-line indent on body paragraphs, two empty spacer paragraphs)
+LAYOUT = {"page_in": (8.5, 11), "margin_in": 1.0, "font": "Times New Roman", "size_pt": 12,
+          "line_spacing": 1.16, "space_after_pt": 8, "first_line_indent_in": 0.5}
+STATUSES = ("draft", "needs_input", "approved")
+SOURCE_RE = re.compile(r"^(?:resume|fact|repo):\S|^url:\S+.*\bread \d{4}-\d{2}-\d{2}")
+DASH_RE = re.compile(r"[\u2010-\u2015\u2212]|\s-+\s|-{2,}")   # a Unicode dash or minus, a spaced hyphen, or a double hyphen
 
 
-@dataclass
-class ContentPlan:
-    """Everything this script needs, and nothing it's allowed to invent.
-
-    Every field here must already be human-approved content -- this dataclass
-    has no defaults for sender_name/paragraphs/etc. on purpose, so a caller
-    can't accidentally build a ContentPlan with placeholder content and pass
-    it through as if it were real.
-    """
-
-    sender_name: str
-    contact_line: str  # e.g. "612-555-0143 · name@example.edu · linkedin.com/... · github.com/..."
-    date: str  # e.g. "September 6, 2026" -- caller's job to format, not this script's
-    recipient_lines: list[str]  # e.g. ["Hiring Team", "Acme Robotics", "Minneapolis, MN"]
-    greeting: str  # e.g. "Dear Acme Robotics Hiring Team,"
-    paragraphs: list[str]  # 3-5 body paragraphs, per Columbia SEAS's "4 or 5 brief paragraphs"
-    closing: str = "Sincerely,"
-    font: str = "Times New Roman"
-    font_size: int = 11
+class PlanError(ValueError):
+    """the plan or the output path breaks a rule; the message lists every break."""
 
 
-def _validate(plan: ContentPlan) -> list[str]:
-    """Real checks against the sourced rules -- returns a list of warnings, never
-    raises, so the caller (a human reviewing output, or an agent reporting back)
-    decides what to do with a warning rather than the script silently failing
-    closed on something a human might have a good reason to override."""
-    warnings: list[str] = []
+#### the plan
 
-    if plan.font not in APPROVED_FONTS:
-        warnings.append(
-            f"Font '{plan.font}' is not one of the Standard-approved fonts "
-            f"({', '.join(sorted(APPROVED_FONTS))}) per Columbia SEAS's own rule."
-        )
-    if not (MIN_FONT_SIZE <= plan.font_size <= MAX_FONT_SIZE):
-        warnings.append(
-            f"Font size {plan.font_size}pt is outside the sourced 10-12pt range."
-        )
-    if not (3 <= len(plan.paragraphs) <= 5):
-        warnings.append(
-            f"{len(plan.paragraphs)} body paragraphs -- Columbia SEAS's rule is "
-            "4 or 5 brief paragraphs (a lean 3-paragraph letter is a judgment "
-            "call, not a violation, but check it's genuinely complete)."
-        )
+def check_plan(plan, draft=False):
+    """return (errors, warnings) for a plan; an error means nothing is written."""
+    errors, warnings = [], []
+    for key in ("date", "recipient_lines", "greeting", "closing", "name", "paragraphs"):
+        if not plan.get(key):
+            errors.append(f"plan has no {key}")
+    if "contact_line" not in plan:
+        errors.append("plan has no contact_line (a string, or null to leave it out on purpose)")
+    approver = plan.get("approved_by")
+    if not draft and not (isinstance(approver, str) and approver.strip()):
+        errors.append("plan has no approved_by: only a human sets it, after the approval gate")
+    fields = [("date", plan.get("date")), ("greeting", plan.get("greeting")), ("closing", plan.get("closing")),
+              ("name", plan.get("name")), ("contact_line", plan.get("contact_line"))]
+    fields += [(f"recipient line {n}", t) for n, t in enumerate(plan.get("recipient_lines") or [], 1)]
+    body = 0
+    for n, p in enumerate(plan.get("paragraphs") or [], 1):
+        where = f"paragraph {n} ({p.get('slot', '?')})"
+        text, status = p.get("text") or "", p.get("status")
+        words = len(text.split())
+        body += words
+        sources = p.get("sources") if isinstance(p.get("sources"), list) else []
+        if not sources:
+            errors.append(f"{where} has no sources")
+        for source in sources:
+            if not SOURCE_RE.match(str(source)):
+                errors.append(f"{where} has a source that is not resume:, fact:, repo: or url: with a read date")
+        if status not in STATUSES:
+            errors.append(f"{where} has status {status!r}, not one of {', '.join(STATUSES)}")
+        elif status != "approved" and not draft:
+            errors.append(f"{where} is {status}, not approved")
+        elif status == "approved" and p.get("needs_input"):
+            errors.append(f"{where} is approved but still has needs_input")
+        low, high = p.get("words") or (0, 0)
+        if not low <= words <= high:
+            errors.append(f"{where} has {words} words, outside its range {low}-{high}")
+        fields.append((where, text))
+    for label, text in fields:
+        if DASH_RE.search(str(text or "")):
+            errors.append(f"{label} holds a dash or a spaced hyphen; use a comma, a colon or two sentences")
+    if body > BODY_WORD_CEILING:
+        errors.append(f"{body} body words, over the ceiling of {BODY_WORD_CEILING}")
+    elif not BODY_WORDS_DEFAULT[0] <= body <= BODY_WORDS_DEFAULT[1]:
+        warnings.append(f"{body} body words, outside the default {BODY_WORDS_DEFAULT[0]} to {BODY_WORDS_DEFAULT[1]}")
+    if len(plan.get("paragraphs") or []) != 4:
+        warnings.append("the default shape is four body paragraphs: hook, connection, evidence, gaps and close")
+    total = sum(len(str(t or "").split()) for _, t in fields)
+    if total > ONE_PAGE_WORD_CEILING:
+        warnings.append(f"{total} words in all, likely over one page (soft ceiling {ONE_PAGE_WORD_CEILING}); page fit is not rendered")
+    return errors, warnings
 
-    word_count = len(plan.greeting.split()) + sum(len(p.split()) for p in plan.paragraphs)
-    if word_count > ONE_PAGE_WORD_CEILING:
-        warnings.append(
-            f"~{word_count} words in the body -- likely over one page at "
-            f"{plan.font_size}pt with 1in margins (soft ceiling: {ONE_PAGE_WORD_CEILING} "
-            "words). Cut content rather than shrinking the font/margins past the "
-            "Standard's own range to force a fit."
-        )
 
-    return warnings
+#### the output path
+
+def check_output_path(path, draft=False):
+    """return errors for an output path: not a DOCX, inside this repo, named wrong, or somewhere git would publish."""
+    path = pathlib.Path(path).resolve()
+    errors = []
+    if path.suffix != ".docx":
+        errors.append("the output must be a .docx")
+    if path == REPO or REPO in path.parents:
+        errors.append(f"{path.name} is inside the repo; letters are private and this repo is public")
+    if draft != ("DRAFT" in path.name):
+        errors.append("a draft preview needs DRAFT in its file name, and a final letter must not have it")
+    if not path.parent.is_dir():
+        return errors + [f"the folder {path.parent} does not exist"]
+    # shortcut: REPO is this checkout only, so a path in another checkout of this repo passes if git ignores it; add a
+    # git-common-dir test if that matters. A tracked file is "not ignored" to check-ignore, so one test covers tracked and unignored paths; if git itself
+    # cannot run in a repo (dubious ownership) the path is refused, and only "not a git repository" lets it through
+    try:
+        r = subprocess.run(["git", "-C", str(path.parent), "check-ignore", "-q", "--", path.name], capture_output=True, text=True,
+                           env={**os.environ, "LC_ALL": "C"})     # the "not a git repository" test reads English output
+    except OSError:
+        return errors + ["git could not run, so the path cannot be judged"]
+    if r.returncode == 1:
+        errors.append("the path is not git-ignored (or is tracked); a public repo could publish it")
+    elif r.returncode not in (0, 1) and "not a git repository" not in r.stderr:
+        errors.append(f"git could not judge the path: {r.stderr.strip()}")
+    return errors
 
 
-def build_cover_letter(plan: ContentPlan, output_path: str) -> list[str]:
-    """Builds the .docx at output_path. Returns the list of format warnings found
-    (empty list means everything matched the sourced rules) -- always writes the
-    file even if there are warnings, since a format warning is something for a
-    human to weigh, not a reason to silently produce nothing."""
-    warnings = _validate(plan)
+#### the document
 
+def build_cover_letter(plan, output_path, draft=False):
+    """write the DOCX and return the warnings, or raise PlanError and write nothing."""
+    errors, warnings = check_plan(plan, draft)
+    errors += check_output_path(output_path, draft)
+    if errors:
+        raise PlanError("; ".join(errors))
+    layout = LAYOUT
     document = Document()
-
     section = document.sections[0]
-    section.left_margin = Inches(1)
-    section.right_margin = Inches(1)
-    section.top_margin = Inches(1)
-    section.bottom_margin = Inches(1)
-
+    section.page_width, section.page_height = Inches(layout["page_in"][0]), Inches(layout["page_in"][1])
+    section.left_margin = section.right_margin = section.top_margin = section.bottom_margin = Inches(layout["margin_in"])
     normal_style = document.styles["Normal"]
-    normal_style.font.name = plan.font
-    normal_style.font.size = Pt(plan.font_size)
-    normal_style.paragraph_format.line_spacing_rule = WD_LINE_SPACING.SINGLE
-    normal_style.paragraph_format.space_after = Pt(plan.font_size)  # ~one blank line
+    normal_style.font.name = layout["font"]
+    normal_style.font.size = Pt(layout["size_pt"])
+    normal_style.paragraph_format.line_spacing = layout["line_spacing"]
+    normal_style.paragraph_format.space_after = Pt(layout["space_after_pt"])
 
-    def add_line(text: str, *, space_after_pt: float | None = None) -> None:
+    def add(text, indent=False):
+        """add one paragraph; an empty text makes the empty spacer paragraph the reference letters use."""
         p = document.add_paragraph(text)
-        if space_after_pt is not None:
-            p.paragraph_format.space_after = Pt(space_after_pt)
+        if indent:
+            p.paragraph_format.first_line_indent = Inches(layout["first_line_indent_in"])
 
-    # Header block: name, then the contact line -- identical shape to the closing
-    # block (reference/cover-letter-format-rules.md's "mirrors the resume header").
-    add_line(plan.sender_name)
-    add_line(plan.contact_line, space_after_pt=plan.font_size * 2)
-
-    add_line(plan.date, space_after_pt=plan.font_size * 2)
-
-    for i, line in enumerate(plan.recipient_lines):
-        is_last = i == len(plan.recipient_lines) - 1
-        add_line(line, space_after_pt=(plan.font_size * 2 if is_last else None))
-
-    add_line(plan.greeting, space_after_pt=plan.font_size * 2)
-
-    for paragraph in plan.paragraphs:
-        add_line(paragraph, space_after_pt=plan.font_size)
-
-    # One blank-line gap before the close, matching the body-paragraph spacing.
-    add_line(plan.closing, space_after_pt=plan.font_size)
-    # No blank lines reserved for a handwritten signature -- this is a digital
-    # .docx for upload/email, per the "Digital vs. printed signature" reference note.
-    add_line(plan.sender_name)
-    add_line(plan.contact_line)
-
-    document.save(output_path)
+    add(plan["date"])
+    for line in plan["recipient_lines"]:
+        add(line)
+    add("")
+    add(plan["greeting"])
+    for paragraph in plan["paragraphs"]:
+        add(paragraph["text"], indent=True)
+    add("")
+    add(plan["closing"])
+    add(plan["name"])
+    if plan["contact_line"]:
+        add(plan["contact_line"])
+    document.save(str(output_path))
     return warnings
 
 
-def _demo_plan() -> ContentPlan:
-    """The example-cover-letter.md exemplar, reproduced as a ContentPlan -- fabricated
-    person, used only to self-check that this script actually produces the right
-    format. Never call this for a real application."""
-    contact = "612-555-0143 · jordan.lee@example.edu · linkedin.com/in/jordanlee-example · github.com/jlee-example"
-    return ContentPlan(
-        sender_name="Jordan Lee",
-        contact_line=contact,
-        date="September 6, 2026",
-        recipient_lines=["Hiring Team", "Acme Robotics", "Minneapolis, MN"],
-        greeting="Dear Acme Robotics Hiring Team,",
-        paragraphs=[
-            "I'm a Computer Science student at a large public university, and I'm applying "
-            "for the Software Engineering Intern role on your Perception team. Acme's recent "
-            "work on low-latency object tracking for warehouse robots is exactly the kind of "
-            "real-time, resource-constrained systems problem I've spent the last year working "
-            "on -- building a Rust-based logging middleware that captures and structures "
-            "high-frequency event streams for a university research group, where every added "
-            "millisecond of processing time was a real cost, not an abstraction.",
-            "That project taught me to think about data pipelines the way your Perception team "
-            "has to: correctness under real-time pressure, not correctness in isolation. I "
-            "designed the middleware's ingestion layer to structure incoming events without "
-            "blocking the stream, and built the observability tooling the team now uses daily "
-            "to catch pipeline stalls before they become data loss. Separately, as a Web "
-            "Development Intern, I built and deployed a production-facing application end to "
-            "end -- Next.js and React on the frontend, a Strapi backend for dynamic content -- "
-            "which gave me the discipline of shipping something real users depended on.",
-            "I also care about the tools I use adding up to a system, not a pile of scripts -- "
-            "most recently by extending my own note-taking setup with a small computer-vision "
-            "layer to visualize how my ideas connect over time, the same instinct I'd bring to "
-            "making Acme's own tooling more legible to the next engineer who touches it.",
-            "I'd welcome the chance to talk about how this experience maps to what your "
-            "Perception team needs this summer.",
-        ],
-    )
+#### command line
+
+def main(argv=None):
+    """read a plan, write the letter, print the warnings and return the exit code."""
+    ap = argparse.ArgumentParser(description="write an approved cover letter plan as a one-page DOCX in the reference layout")
+    ap.add_argument("plan", help="the plan, a JSON file")
+    ap.add_argument("--out", help="the output .docx; default is the vault's Cover Letters/Altered folder")
+    ap.add_argument("--draft", action="store_true", help="preview: allow unapproved paragraphs, require DRAFT in the file name")
+    args = ap.parse_args(argv)
+    try:
+        plan = json.loads(pathlib.Path(args.plan).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        ap.error(f"cannot read the plan: {e}")
+    out = args.out
+    if not out:
+        if not os.environ.get("JARVIS_DIR"):
+            ap.error("--out is required when JARVIS_DIR is not set")
+        name = pathlib.Path(args.plan).name.removesuffix(".json").removesuffix(".plan") + (" DRAFT" if args.draft else "")
+        out = pathlib.Path(os.environ["JARVIS_DIR"]) / "20_Progress/Internship/Cover Letters/Altered" / f"{name}.docx"
+    try:
+        warnings = build_cover_letter(plan, out, draft=args.draft)
+    except PlanError as e:
+        print(f"REFUSED: {e}", file=sys.stderr)
+        return 1
+    except (ValueError, TypeError, AttributeError) as e:    # a plan with a wrong shape, such as words: "ab"
+        print(f"REFUSED: the plan is malformed ({type(e).__name__}: {e})", file=sys.stderr)
+        return 1
+    print(f"Wrote {out}")
+    for warning in warnings:
+        print(f"warning: {warning}")
+    print("page fit not verified: open the file in Word")
+    return 0
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--demo", action="store_true", help="Build the fabricated example letter as a self-check.")
-    parser.add_argument("--out", default="demo-cover-letter.docx", help="Output .docx path.")
-    args = parser.parse_args()
-
-    if not args.demo:
-        parser.error("This CLI entry point only runs the --demo self-check. Call build_cover_letter() "
-                      "directly from an agent/skill with a real, human-approved ContentPlan for real use.")
-
-    warnings = build_cover_letter(_demo_plan(), args.out)
-    print(f"Wrote {args.out}")
-    if warnings:
-        print("Format warnings:")
-        for w in warnings:
-            print(f"  - {w}")
-    else:
-        print("No format warnings -- matches every sourced rule in reference/cover-letter-format-rules.md.")
+    sys.exit(main())
