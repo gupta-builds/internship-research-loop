@@ -4,7 +4,7 @@ Verified on 2026-10-03. “Exposed” is not the same as “safe” or “tested
 
 ## Local repository
 
-- Workspace write access: this repository and `/tmp`.
+- Workspace write access: this repository and `/tmp/`.
 - Git remote: `https://github.com/gupta-builds/internship-research-loop.git`.
 - Snapshot at the 2026-10-03 audit (not current): branch `master`, clean, aligned with `origin/master` at `a3664ca`. On 2026-11-21 `origin/master` was `dc5edc1`.
 - The repository is public. Never commit Jarvis personal data, contacts, secret values, or private application material.

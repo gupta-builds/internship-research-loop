@@ -31,7 +31,7 @@ Keep unrelated refactors separate. Add or adjust the matching tests in the same 
 
 Run focused tests during iteration and the full suite before handoff. For convention-sensitive production changes, use the `review-loop-change` skill before commit/push. Inspect the final diff, check for secrets/private vault content, and call out untested external behavior.
 
-For workflow changes, validate YAML and reason through permissions, schedules, token sources, concurrency, retry behavior, and what happens before Python can log a failure. For stateful changes, test corruption, retries, partial failure, idempotency, and recovery—not only the happy path.
+For workflow changes, validate YAML and reason through permissions, schedules, token sources, concurrency, retry behavior, and what happens before Python can log a failure. For stateful changes, test corruption, retries, partial failure, idempotency, and recovery, not only the happy path.
 
 ## 6. Handoff with evidence
 

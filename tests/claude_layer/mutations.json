@@ -288,6 +288,54 @@
   "what": "PENDING_OWNER may name a missing skill"
  },
  {
+  "id": "C6-L1",
+  "file": "scripts/lint_claude_layer.py",
+  "old": "        if not tags:\n            out.append",
+  "new": "        if False:\n            out.append",
+  "test": "tests/claude_layer/test_lint_claude_layer.py::test_claude_md_rules_name_what_enforces_them",
+  "what": "an untagged rule passes"
+ },
+ {
+  "id": "C6-L2",
+  "file": "scripts/lint_claude_layer.py",
+  "old": "if t[\"path\"] and not (root / t[\"path\"]).is_file())",
+  "new": "if False)",
+  "test": "tests/claude_layer/test_lint_claude_layer.py::test_claude_md_rules_name_what_enforces_them",
+  "what": "a tag may name a missing file"
+ },
+ {
+  "id": "C6-L3",
+  "file": "scripts/lint_claude_layer.py",
+  "old": "if covered and (root / name).is_file() and name not in covered)",
+  "new": "if False)",
+  "test": "tests/claude_layer/test_lint_claude_layer.py::test_rule_files_name_only_code_inside_their_paths",
+  "what": "a rule governs files its paths miss"
+ },
+ {
+  "id": "C6-L4",
+  "file": "scripts/lint_claude_layer.py",
+  "old": "            if not hits:\n",
+  "new": "            if False:\n",
+  "test": "tests/claude_layer/test_lint_claude_layer.py::test_a_paths_glob_that_matches_nothing_fails",
+  "what": "a dead paths glob passes"
+ },
+ {
+  "id": "C6-L5",
+  "file": "scripts/lint_claude_layer.py",
+  "old": "        if rel not in PENDING_DELETE:\n",
+  "new": "        if False:\n",
+  "test": "tests/claude_layer/test_lint_claude_layer.py::test_the_writing_rule_covers_every_surface",
+  "what": "the wider surfaces are not read"
+ },
+ {
+  "id": "C6-L6",
+  "file": "scripts/lint_claude_layer.py",
+  "old": "        if \"\\u2014\" in line:\n            out.append((rel, n, \"writing\", \"em dash\"))",
+  "new": "        if False:\n            out.append((rel, n, \"writing\", \"em dash\"))",
+  "test": "tests/claude_layer/test_lint_claude_layer.py::test_the_writing_rule_covers_every_surface",
+  "what": "an em dash passes"
+ },
+ {
   "id": "C3-R1",
   "file": ".claude/skills/checking-evidence/scripts/evidence_check.py",
   "old": "        line = source_text[s_start:end if end != -1 else len(source_text)]     # the noun sits on the number's line",

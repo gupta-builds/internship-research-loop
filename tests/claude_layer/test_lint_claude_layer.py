@@ -17,6 +17,10 @@ A resume may use only: approved sources.
 A new check counts only after a deliberate break made a named test fail and the restored file passed.
 Never read `graphify-out/`.
 Run `/hooks` to list hooks.
+
+## Rules
+- Tests run before a stop. [hook: .claude/hooks/stop_gate.py]
+- Draft only. [none]
 """
 SETTINGS = {
     "permissions": {"deny": list(L.DENY_REQUIRED)},
@@ -183,7 +187,7 @@ def test_settings_missing_deny_fails(tree):
 
 def test_settings_hook_script_missing_fails(tree):
     (tree / ".claude/hooks/stop_gate.py").unlink()
-    assert checks(tree) == {"settings", "mutations"}            # its mutation row now names a missing file too
+    assert checks(tree) == {"settings", "mutations", "instruction"}   # its mutation row and rule tag name it too
 
 
 def test_settings_prompt_hook_fails(tree):
@@ -366,3 +370,55 @@ def test_claude_md_without_the_checks_can_fail_sentence_fails(tree):
     text = (tree / "CLAUDE.md").read_text(encoding="utf-8").replace("deliberate break made a named test fail", "test")
     write(tree, "CLAUDE.md", text)
     assert checks(tree) == {"instruction"}
+
+
+#### instruction shape and wider surfaces (C6)
+
+RULE = "---\npaths:\n  - \"core/**/*.py\"\n---\n| Rule | Why | Enforced by |\n|---|---|---|\n"
+
+
+@pytest.mark.parametrize("claude_md, message", [
+    (CLAUDE_MD.replace("Draft only. [none]", "Draft only."), "rule has no mechanism tag"),
+    (CLAUDE_MD.replace("[hook: .claude/hooks/stop_gate.py]", "[hook: .claude/hooks/gone.py]"), "tag names a missing file"),
+    (CLAUDE_MD.replace("## Rules", "## Guidance"), "no ## Rules section"),
+])
+def test_claude_md_rules_name_what_enforces_them(tree, claude_md, message):
+    write(tree, "CLAUDE.md", claude_md)
+    assert [m for _, _, _, m in L.lint(tree) if m.startswith(message)]
+
+
+@pytest.mark.parametrize("row, message", [
+    ("| Keep `core/a.py` small. | why | `run.py` |", None),                      # the enforcer column is not governed code
+    ("| Keep `run.py` small. | why | none |", "names run.py, outside its paths"),
+])
+def test_rule_files_name_only_code_inside_their_paths(tree, row, message):
+    write(tree, "core/a.py", "pass\n")
+    write(tree, "run.py", "pass\n")
+    write(tree, ".claude/rules/code.md", RULE + row + "\n")
+    assert [m for _, _, _, m in L.lint(tree)] == ([message] if message else [])
+
+
+def test_a_paths_glob_that_matches_nothing_fails(tree):
+    write(tree, ".claude/rules/code.md", RULE)
+    assert [m for _, _, _, m in L.lint(tree)] == ["paths glob matches no file: core/**/*.py"]
+
+
+@pytest.mark.parametrize("rel", ["AGENTS.md", ".github/note.md", "docs/deep/note.md", ".claude/rules/note.md"])
+@pytest.mark.parametrize("line", ["One \u2014 two.", "We leverage the cache."])
+def test_the_writing_rule_covers_every_surface(tree, rel, line):
+    write(tree, rel, line + "\n")
+    assert [(f[0], f[2]) for f in L.lint(tree)] == [(rel, "writing")]
+
+
+def test_code_is_not_prose_but_a_retired_command_still_fails(tree):
+    write(tree, "docs/note.md", "Run `git worktree unlock`.\n```\nleverage\n```\n")
+    assert L.lint(tree) == []
+    write(tree, "docs/note.md", "Run `/start-phase` first.\n")
+    assert checks(tree) == {"cited-skill"}
+
+
+def test_codex_files_are_reported_and_do_not_fail(tree, capsys):
+    write(tree, ".codex/skills/old/SKILL.md", "One \u2014 two.\n")
+    assert L.lint(tree) == []
+    assert L.main(["--root", str(tree)]) == 0
+    assert "report only, .codex: 1 writing finding(s)" in capsys.readouterr().out

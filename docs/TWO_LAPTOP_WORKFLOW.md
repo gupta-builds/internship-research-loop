@@ -109,8 +109,8 @@ Open the PR when the phase's done condition holds, using `.github/pull_request_t
 Ownership of a worktree is `git worktree lock`, and nothing else:
 
 - Never run two sessions in one worktree.
-- A session ends by pushing, confirming a clean tree (`git status --short` prints nothing) and unlocking the worktree.
-- Before using an existing worktree, check `git worktree list` for `locked`. A locked worktree belongs to another session: do not edit, unlock or remove it.
+- A session ends by pushing, confirming a clean tree (`git status --short` prints nothing) and running `git worktree unlock`.
+- Before using an existing worktree, check `git worktree list` for `locked`. A locked worktree belongs to another session: do not edit, `unlock` or remove it.
 - To switch displays, end the session as above and start a new one. The worktree stays on the Dell.
 
 ## Recovery rules

@@ -19,6 +19,7 @@ the exact set of agents that preload it. The lint fails if any named agent drops
 an agent outside the set preloads it.
 """
 import argparse
+import importlib.util
 import json
 import pathlib
 import re
@@ -50,7 +51,7 @@ COMMANDS = {"promote", "prepare-application", "daily-batch", "review-code",
 # procedure skills the main session runs itself, so no agent owns them
 MAIN_SESSION = {"generating-resume-docx", "generating-cover-letter-docx"}
 # Claude Code built-in slash commands an instruction file may name
-BUILTIN_COMMANDS = {"hooks", "permissions", "memory", "clear", "compact", "skill-doctor"}
+BUILTIN_COMMANDS = {"code-review", "hooks", "permissions", "memory", "clear", "compact", "skill-doctor"}
 
 CLAUDE_MD_MAX = 90
 STALE_RES = [re.compile(p) for p in (r"\.cursor/skills/", r"second-brain-claudekit",
@@ -259,6 +260,115 @@ def check_instructions(root, skills):
     return out
 
 
+# instruction shape and the surfaces beyond CLAUDE.md and .claude/rules
+TAG_RE = re.compile(r"\[(?:(?:hook|test|script): (?P<path>[^\]\s]+)|none)\]")
+WIDE_GLOBS = ("AGENTS.md", ".github/**/*.md", "docs/**/*.md")
+ADVISORY_GLOBS = (".codex/**/*.md", ".codex/**/*.toml")   # report only until the Codex rebuild
+PENDING_DELETE = {"docs/PIPELINE_CONTRACT.md"}            # shortcut: its deletion is in another PR; drop after it merges
+HUMANIZER = pathlib.Path(__file__).resolve().parents[1] / ".claude/skills/humanizing-writing/scripts/humanizer_check.py"
+
+
+def surface_files(root, globs):
+    """return the repo-relative files that match any of globs."""
+    return sorted({p.relative_to(root).as_posix() for g in globs for p in root.glob(g) if p.is_file()})
+
+
+def banned_words():
+    """return (phrase, pattern) for the humanizer's always-banned and writing-standard phrases."""
+    spec = importlib.util.spec_from_file_location("humanizer_check", HUMANIZER)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return [(phrase, pattern) for tier, phrase, pattern, _ in module.load_phrases() if tier != "warn"]
+
+
+def check_writing(root, rel, words):
+    """return a finding for each em dash, or banned phrase outside code, in one file."""
+    out, fenced = [], False
+    for n, line in enumerate((root / rel).read_text(encoding="utf-8").splitlines(), 1):
+        if "\u2014" in line:
+            out.append((rel, n, "writing", "em dash"))
+        if line.lstrip().startswith("```"):
+            fenced = not fenced
+        elif not fenced:
+            prose = re.sub(r"`[^`]*`", "", line)              # a command such as `git worktree unlock` is not prose
+            out.extend((rel, n, "writing", f"banned phrase: {phrase}") for phrase, pat in words if pat.search(prose))
+    return out
+
+
+def check_surface(root, rel, names, words):
+    """return writing, stale-path and cited-skill findings for one file outside the Claude layer."""
+    out = check_writing(root, rel, words)
+    for n, line in enumerate((root / rel).read_text(encoding="utf-8").splitlines(), 1):
+        out.extend((rel, n, "stale-path", f"stale path: {r.pattern}") for r in STALE_RES if r.search(line))
+        out.extend((rel, n, "cited-skill", f"/{name} is not a skill or built-in command")
+                   for name in SLASH_RE.findall(line) if name not in names and name not in BUILTIN_COMMANDS)
+    return out
+
+
+def check_rule_tags(root):
+    """return findings for a CLAUDE.md rule with no mechanism tag or a tag naming a missing file."""
+    path = root / "CLAUDE.md"
+    if not path.is_file():
+        return []                                          # check_text_file reports the missing file
+    lines = path.read_text(encoding="utf-8").splitlines()
+    if "## Rules" not in lines:
+        return [("CLAUDE.md", 0, "instruction", "no ## Rules section")]
+    out = []
+    start = lines.index("## Rules") + 1
+    for n, line in enumerate(lines[start:], start + 1):
+        if line.startswith("## "):
+            break
+        if not line.startswith("- "):
+            continue
+        tags = list(TAG_RE.finditer(line))
+        if not tags:
+            out.append(("CLAUDE.md", n, "instruction", "rule has no mechanism tag"))
+        out.extend(("CLAUDE.md", n, "instruction", f"tag names a missing file: {t['path']}")
+                   for t in tags if t["path"] and not (root / t["path"]).is_file())
+    return out
+
+
+def check_rule_paths(root):
+    """return findings for a rules glob that matches nothing or a governed file outside the globs."""
+    out = []
+    for path in sorted((root / ".claude" / "rules").glob("*.md")):
+        rel = path.relative_to(root).as_posix()
+        try:
+            data, body = read_frontmatter(path)
+        except ValueError:
+            continue                                       # no paths: the rule always loads
+        covered = set()
+        for glob in as_list(data.get("paths")):
+            hits = [p for p in root.glob(glob + "/*" if glob.endswith("**") else glob) if p.is_file()]
+            if not hits:
+                out.append((rel, 0, "instruction", f"paths glob matches no file: {glob}"))
+            covered.update(p.relative_to(root).as_posix() for p in hits)
+        for line in body:
+            if line.startswith("|"):
+                line = "|".join(line.split("|")[:-2])       # the last column names the enforcer, not governed code
+            out.extend((rel, 0, "instruction", f"names {name}, outside its paths")
+                       for name in re.findall(r"`([^`\s]+)`", line)
+                       if covered and (root / name).is_file() and name not in covered)
+    return out
+
+
+def check_surfaces(root, skills):
+    """return findings for the wider instruction surfaces, and the writing rule on CLAUDE.md and the rules."""
+    words = banned_words()
+    names = set(skills) | {p.name for p in (root / ".codex" / "skills").glob("*") if p.is_dir()}
+    out = [f for rel in surface_files(root, ("CLAUDE.md", ".claude/rules/*.md")) for f in check_writing(root, rel, words)]
+    for rel in surface_files(root, WIDE_GLOBS):
+        if rel not in PENDING_DELETE:
+            out.extend(check_surface(root, rel, names, words))
+    return out
+
+
+def advise(root):
+    """return report-only findings for the .codex files."""
+    words = banned_words()
+    return [f for rel in surface_files(root, ADVISORY_GLOBS) for f in check_writing(root, rel, words)]
+
+
 def hook_script(root, hook):
     """return the script path a command hook runs, or None if none is named."""
     words = [hook.get("command", "")] + list(hook.get("args", []))
@@ -392,7 +502,8 @@ def lint(root):
     """return the findings for the Claude layer under root, LEGACY excusals applied."""
     skills = skill_names(root)
     found = (check_agents(root, skills) + check_skills(root) + check_ownership(root, skills)
-             + check_instructions(root, skills) + check_settings(root) + check_mutations(root))
+             + check_instructions(root, skills) + check_rule_tags(root) + check_rule_paths(root)
+             + check_surfaces(root, skills) + check_settings(root) + check_mutations(root))
     return [f for f in found if not excused(f)] + check_legacy(root) + check_pending(skills) + check_shared(skills)
 
 
@@ -407,6 +518,9 @@ def main(argv=None):
     findings = lint(args.root)
     for rel, line, check, msg in findings:
         print(f"{rel}:{line} [{check}] {msg}")
+    notes = advise(args.root)
+    if notes:
+        print(f"report only, .codex: {len(notes)} writing finding(s) in {len({n[0] for n in notes})} file(s)")
     print(f"{len(findings)} finding(s)")
     return 1 if findings else 0
 
