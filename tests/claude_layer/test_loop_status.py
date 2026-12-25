@@ -141,7 +141,11 @@ def test_skip_tests_is_reported(world, monkeypatch, capsys):
     assert code == 1 and "NOT RUN: --skip-tests was given" in out
 
 
-def test_wrong_root_is_validator_not_run(tmp_path):
-    """wrong root is validator not run."""
-    r = subprocess.run([sys.executable, str(SCRIPT), "--root", str(tmp_path)], capture_output=True, text=True)
+@pytest.mark.parametrize("present", [(), ("run_pipeline.py",), ("logs",)])
+def test_wrong_root_is_validator_not_run(tmp_path, present):
+    """a folder missing either marker is not the repo."""
+    for name in present:
+        (tmp_path / name).mkdir() if name == "logs" else (tmp_path / name).write_text("# synthetic\n")
+    r = subprocess.run([sys.executable, str(SCRIPT), "--root", str(tmp_path), "--skip-tests"],
+                       capture_output=True, text=True)
     assert r.returncode == 2 and r.stderr.startswith("VALIDATOR NOT RUN")

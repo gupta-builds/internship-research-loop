@@ -3,6 +3,7 @@ import shutil
 from pathlib import Path
 
 import pytest
+import yaml
 
 from ingestion.normalize import normalize_simplify
 from vault_writer.writer import (
@@ -11,6 +12,7 @@ from vault_writer.writer import (
     build_frontmatter,
     company_slug,
     dossier_filename,
+    dump_frontmatter,
     load_dossier_uids,
     move_dossier_to_viewed,
     render_dossier,
@@ -228,6 +230,21 @@ def test_move_dossier_to_viewed_moves_file_and_updates_frontmatter(vault_root, l
     assert "removed_reason: absent from live feed" in text
     assert DOSSIERS_MOC_LINK in text
     assert REMOVED_DOSSIERS_MOC_LINK in text
+
+
+def test_move_dossier_to_viewed_keeps_the_links_already_in_notes(vault_root, listing, state_dir):
+    """archiving appends the Removed link; a link someone added earlier stays."""
+    uid = f"{listing.source}:{listing.raw_id}"
+    md = render_dossier(listing, uid, "2026-07-17", "reason")
+    path = write_dossier(vault_root, uid, md, listing.title, listing.company, "Other", state_dir=state_dir)
+    _, front, body = path.read_text().split("---\n", 2)
+    data = yaml.safe_load(front)
+    data["notes"].append("[[Example Company]]")
+    path.write_text(f"---\n{dump_frontmatter(data)}---\n{body}")
+
+    new_path = move_dossier_to_viewed(vault_root, path, "active: false upstream", "2026-07-30", state_dir=state_dir)
+
+    assert "[[Example Company]]" in new_path.read_text()
 
 
 def test_move_dossier_to_viewed_updates_uid_manifest(vault_root, listing, state_dir):

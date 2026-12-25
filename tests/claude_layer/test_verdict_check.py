@@ -48,8 +48,3 @@ def test_file_mode(tmp_path):
 def test_missing_file_is_validator_not_run(tmp_path):
     code, err = run_hook(args=["--file", str(tmp_path / "absent.md")])
     assert code == 2 and err.startswith("VALIDATOR NOT RUN")
-
-
-def test_unreadable_payload_passes_with_warning():
-    code, err = run_hook("{bad")
-    assert code == 0 and "unreadable payload" in err

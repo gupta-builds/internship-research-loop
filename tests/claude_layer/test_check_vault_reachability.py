@@ -4,6 +4,8 @@ import importlib.util
 import json
 import pathlib
 
+import pytest
+
 SCRIPT = pathlib.Path(__file__).resolve().parents[2] / ".claude/skills/finding-resources/scripts/check_vault_reachability.py"
 spec = importlib.util.spec_from_file_location("check_vault_reachability", SCRIPT)
 R = importlib.util.module_from_spec(spec)
@@ -45,6 +47,14 @@ def test_mcp_registered_in_home_config(tmp_path):
     (tmp_path / ".claude.json").write_text(json.dumps({"mcpServers": {"jarvis": {}}}), encoding="utf-8")
     ok, detail = R.check_mcp(tmp_path, tmp_path / "repo")
     assert ok and ".claude.json" in detail
+
+
+@pytest.mark.parametrize("servers", [{"context7": {}}, ["jarvis"]])
+def test_mcp_config_without_a_jarvis_server_is_not_found(tmp_path, servers):
+    """another server, or a list in place of the server map, is not a way to the vault."""
+    (tmp_path / ".claude.json").write_text(json.dumps({"mcpServers": servers}), encoding="utf-8")
+    ok, _ = R.check_mcp(tmp_path, tmp_path / "repo")
+    assert not ok
 
 
 def test_mcp_bad_json_is_skipped_not_raised(tmp_path):

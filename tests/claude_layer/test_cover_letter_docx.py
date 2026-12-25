@@ -125,9 +125,12 @@ def test_letter_is_written_only_outside_the_repo_and_only_to_an_ignored_path(tmp
     """a path inside this repo, in a repo without an ignore rule or on a tracked file is refused; main picks the ignored default."""
     plan = synthetic_plan()
     inside = ROOT / "docs" / "letter-guard-test.docx"
-    with pytest.raises(gen.PlanError, match="inside the repo"):
-        gen.build_cover_letter(plan, str(inside))
-    assert not inside.exists()
+    try:
+        with pytest.raises(gen.PlanError, match="inside the repo"):
+            gen.build_cover_letter(plan, str(inside))
+        assert not inside.exists()
+    finally:
+        inside.unlink(missing_ok=True)                 # a broken guard must not leave a file in the repo
     vault = tmp_path / "vault"
     (vault / "Altered").mkdir(parents=True)
     git("init", "-q", cwd=vault)

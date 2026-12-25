@@ -1,4 +1,5 @@
 """Tests for .claude/hooks/session_context.py. gh is replaced by a stub, so no test calls GitHub."""
+import importlib.util
 import json
 import os
 import pathlib
@@ -88,9 +89,28 @@ def test_output_stays_under_limit(repo, tmp_path):
     assert "(cut; read docs/HANDOFF.md)" in out["additionalContext"]
 
 
-def test_unreadable_payload_still_prints(repo):
-    r = subprocess.run([sys.executable, str(HOOK)], input="{bad", capture_output=True, text=True, cwd=repo)
+@pytest.mark.parametrize("payload", ["{bad", "[1]"])
+def test_unreadable_payload_still_prints(repo, tmp_path, payload):
+    """input that is not a JSON object still gets the facts."""
+    env = {**os.environ, "PATH": f"{make_gh(tmp_path / 'bin7', 'exit 1')}:{os.environ['PATH']}"}
+    r = subprocess.run([sys.executable, str(HOOK)], input=payload, capture_output=True, text=True, cwd=repo, env=env)
     assert r.returncode == 0 and "hookSpecificOutput" in r.stdout
+
+
+def test_a_next_section_that_just_fits_is_printed_whole(tmp_path, monkeypatch):
+    """the Next section is cut only when it is longer than the room left."""
+    spec = importlib.util.spec_from_file_location("session_context", HOOK)
+    hook = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(hook)
+    monkeypatch.setattr(hook, "run", lambda *args, **kwargs: None)
+
+    def facts_with(length):
+        monkeypatch.setattr(hook, "next_section", lambda root: "x" * length)
+        return hook.facts(str(tmp_path))
+
+    room = hook.OUTPUT_MAX - len(facts_with(0).removesuffix("\n")) - 200
+    assert "(cut;" not in facts_with(room)
+    assert "(cut;" in facts_with(room + 1)
 
 
 def test_ahead_and_behind_counts_are_reported(repo, tmp_path):

@@ -104,9 +104,10 @@ def test_spelling_tricks_still_block(vault, rel):
     assert run(call("mcp__jarvis__vault_write", path=rel, content="synthetic"), vault)[0] == 2
 
 
-def test_unset_vault_root_blocks_a_guarded_path():
+@pytest.mark.parametrize("path", [TRACKED, "/" + TRACKED])      # a vault path may carry a leading slash
+def test_unset_vault_root_blocks_a_guarded_path(path):
     """unset vault root blocks a guarded path."""
-    code, err = run(call("mcp__jarvis__vault_write", path=TRACKED, content="synthetic"))
+    code, err = run(call("mcp__jarvis__vault_write", path=path, content="synthetic"))
     assert code == 2 and "JARVIS_DIR" in err
 
 

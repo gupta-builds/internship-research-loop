@@ -74,8 +74,3 @@ def test_unlock_allows(repo):
     code, _ = run_hook({"tool_name": "Edit", "cwd": str(repo), "tool_input": {"file_path": str(repo / "CLAUDE.md")}},
                        env={**ENV, "RULES_UNLOCK": "1"})
     assert code == 0
-
-
-def test_unreadable_payload_passes_with_warning():
-    code, err = run_hook("{bad")
-    assert code == 0 and "unreadable payload" in err

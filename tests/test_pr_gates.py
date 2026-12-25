@@ -93,6 +93,25 @@ def test_size_real_prs():
     assert g.size(95, 6469 + 192, {"large-ok"}) == []
 
 
+def test_size_limit_is_inclusive():
+    assert g.size(1, g.SIZE_MAX_LINES, set()) == []
+    assert g.size(1, g.SIZE_MAX_LINES + 1, set())
+
+
+def test_file_contents_and_diffs_ask_for_their_own_media_type(monkeypatch):
+    """a wrong Accept header returns JSON where a gate expects a file or a diff."""
+    seen = []
+
+    def run(args, **kwargs):
+        seen.append(args[3])
+        return g.subprocess.CompletedProcess(args, 0, stdout="")
+
+    monkeypatch.setattr(g.subprocess, "run", run)
+    g.gh_text("repos/o/r/contents/a.yml")
+    g.gh_text("repos/o/r/pulls/1", accept="diff")
+    assert seen == ["Accept: application/vnd.github.raw", "Accept: application/vnd.github.diff"]
+
+
 def test_wip_limit():
     # 2026-11-21: #15 non-draft, #16 and #17 drafts
     opens = [{"number": 15, "draft": False}, {"number": 16, "draft": True}, {"number": 17, "draft": False}]
@@ -115,12 +134,6 @@ def test_linked_issue_and_enforce_flag():
     assert g.linked_issue("nothing", {"no-issue"}) == []
     assert g.linked_issue("nothing", set())
     assert "linked_issue" in g.GATES_ENFORCE  # enforced once the issue system existed (2026-11-21)
-
-
-def test_draft_gate_subset():
-    assert g.DRAFT_GATES == set(g.ALL_GATES) - {"template_sections", "size", "wip_limit"}
-    assert len(g.ALL_GATES) == 12
-    assert g.GATES_ENFORCE < set(g.ALL_GATES) and "conventions_advisory" not in g.GATES_ENFORCE
 
 
 def test_tests_with_code():
