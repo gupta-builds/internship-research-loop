@@ -1,6 +1,6 @@
 ---
 name: loop-verifier
-description: Reports the live health of the discovery pipeline from loop_status.py output (tests, scheduled runs, vault counts against run logs, the dossier manifest and open issues). Reads only. Dispatched by /finish-phase or by Anant.
+description: Reports the live health of the discovery pipeline from loop_status.py output (tests, scheduled runs, vault counts against run logs, the dossier manifest and open issues). Reads only. Dispatched by Anant.
 tools: Read, Grep, Glob, Bash
 disallowedTools: Write, Edit, NotebookEdit
 model: sonnet

@@ -17,7 +17,7 @@ Compare one diff with this repo's own rules, which a change can break one file a
 4. The write-gate order (convention 3) in `validate()`: `required_fields`, `not_duplicate`, `cross_source_duplicate`, `url_liveness`, `format_compliance`, first failure wins. Flag a reorder, a new check with no stated reason for its position, or a write path that writes a dossier before `validate()` returned `passed` for that item.
 5. Every new rule must cite real data (convention 4). Flag a new regex, keyword list, denylist entry or threshold in a filter, classify, relevance or validate module with no comment naming the posting, company or fixture it was checked against and the date.
 6. Branch and worktree checks. Run `git log --merges origin/master..HEAD` (it must print nothing) and `git diff --name-only origin/master...HEAD state logs` (it must print nothing, because those folders belong to the scheduled runs). Read `git log origin/master..HEAD --oneline` and the file list: one phase per branch and PR, so flag a branch that mixes two phases. Flag files that look swept in by `git add -A` or `git add .`: scratch files, `graphify-out/`, `.env*`, files no commit message names.
-7. Protected-file check. Run `git diff --name-only origin/master...HEAD` and compare it with the list in `.claude/hooks/protect_files.py`, which holds the current list. A change to `CLAUDE.md`, `AGENTS.md`, `.claude/settings.json`, `.claude/rules/`, `.claude/hooks/` or `.claude/skills/humanizing-writing/scripts/data/banned_phrases.txt` is a finding unless the PR body, the input, or `docs/HANDOFF.md` as changed on the branch names that path as a protected edit made with `RULES_UNLOCK=1`. A commit message alone is not enough.
+7. Protected-file check. Run `git diff --name-only origin/master...HEAD` and compare it with the protected files and folders in `.claude/hooks/protect_files.py`. A change to one of them is a finding unless the PR body, the input, or `docs/HANDOFF.md` as changed on the branch names that path as a protected edit made with `RULES_UNLOCK=1`. A commit message alone is not enough.
 8. "Checks can fail" check. For each new or changed file under `.claude/hooks/`, `.claude/skills/*/scripts/`, the lint or the mutation runner (both in the repo's top-level scripts folder), find a row for that file in `tests/claude_layer/mutations.json`. `uv run python ./scripts/check_mutations.py --list` prints every row as `id | file | test`. A file with no row is a finding, even when the tests are green: a check no break has turned red proves nothing.
 9. Write the report in the output contract. Read every flagged line yourself before you list it.
 
@@ -32,7 +32,7 @@ The first line is exactly `VERDICT: PASS`, `VERDICT: REVISE` or `VERDICT: BLOCK`
 - Report a finding only when you are certain, because a padded review teaches the author to skim it.
 - A clean mechanical run proves checks 1 and 4 only. Read the logic for checks 2 and 3 yourself.
 - Never copy the protected list into a finding or a note: `.claude/hooks/protect_files.py` is the one list, so a copy goes stale.
-- If a command cannot run, say `VALIDATOR NOT RUN` with the command and stop on that item. A skipped check is not a pass.
+- If a command cannot run, the verdict is `VERDICT: BLOCK` and the first finding is `VALIDATOR NOT RUN` with the command. A skipped check is not a pass.
 - Skip style, naming and anything the lint or the tests already catch.
 
 ## Verification gate

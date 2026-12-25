@@ -9,7 +9,7 @@ Paths are from the vault root, `$JARVIS_DIR`. Each was listed in the vault on 20
 | Templates | `30_Order/Templates/Career/Internship/` (`Internship Program Template`, `Internship Contact Template`, `Internship Applying Template`, `Internship Cover Letter Template`) and `30_Order/Templates/Career/Tracking/Internship Tracker Template.md` | Before filling a note |
 | Workflows | `30_Order/Workflows/Internship/` (`Internship Pipeline`, `Application Document Preparation`, `Career Fair Intake`) and `30_Order/Workflows/System/Loop Contract Change.md` | To know which pipeline step you are in; before changing what the loop writes |
 | The loop's System records | `30_Order/System/internship-loop/` | To learn what is built and what is by hand |
-| The vault linter | `30_Order/System/vault-lint/vault-lint.js` and `Vault Lint.md` | After writing a note (see `status.md` for its run time) |
+| The vault linter | `30_Order/System/vault-lint/vault-lint.js` and `Vault Lint.md` | After writing a note (it reads the whole vault, so run it in the background) |
 | Build notes | `20_Progress/Internship/Building System/`; `V0/` for the Plan, the Design and the rebuild notes; `Runs/` for phase reports | For limits, contracts and history |
 | Dossiers | `10_Areas/Career/Internships/List/Dossiers/`: `1 - AI & ML`, `2 - Fullstack`, `3 - CyS & Finance`, `Other`, `Viewed`, `_Career Fair`, `_Today`; `Applied` and `Archived` are made by the first move | To find a posting |
 | Program notes | `10_Areas/Career/Internships/Programs/Serious/` and `Considering/` | Company research already done |

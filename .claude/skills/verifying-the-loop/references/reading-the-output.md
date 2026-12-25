@@ -22,7 +22,7 @@ Two lines: the last `logs/runs.jsonl` record (timestamp, `dossier_total`, `writt
 ## 4. Manifest and seen_ids
 - `seen_ids: N; manifest entries: M` are counts only. `seen_ids` exceeds the vault by design (see below) and is not flagged.
 - `manifest paths missing in the vault: N` counts `state/dossier_uids.json` paths with no file in the vault. `vault dossiers not in the manifest: N` counts the reverse. Either number above 0 flags the section. The first example path is printed.
-- Known baseline: on 2026-07-18 a manual cleanup deleted 110 dossiers from the vault outside the pipeline and kept their uids in `seen_ids.json`, so the two will never match again. This explains `seen_ids` being larger than the dossier count. It says nothing about the manifest lines.
+- Known baseline: dossiers have been deleted from the vault outside the pipeline with their uids kept in `seen_ids.json`, so the two will never match again. This explains `seen_ids` being larger than the dossier count. It says nothing about the manifest lines.
 
 ## 5. Open issues
 `open issues: N`, then one line per issue: `#number title -> trigger` or `-> UNMAPPED`. The triggers are the issue titles the code files: capacity hard pause, schema drift or fetch halt, zero-match streak, bucket capacity, global capacity, Jarvis push failure, systemic write-gate rejection, recheck mass-move brake, recheck push failure, revalidate regressions, and the run.yml workflow's dossier-ready notice (`N new dossier(s) ready for /promote`).

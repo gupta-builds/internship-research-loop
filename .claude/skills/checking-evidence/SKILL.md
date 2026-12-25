@@ -23,6 +23,8 @@ The check that keeps every factual sentence in application writing tied to a sou
 8. After the drafter revises, run this skill again, then run humanizing-writing on the new text.
 
 ## Output contract
+Inside an application review, this result goes under the reviewer's `VERDICT:` line and never replaces it.
+
 First line: `PASS` or `FAIL`. FAIL when the script exited 1, a gap remains or a reading check failed.
 Then, in order:
 - The findings, one per line as the script printed them, each marked `resolved (<source path>:<line>)`, `allowed` or `gap`.

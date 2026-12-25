@@ -15,7 +15,6 @@ Anant should never have to repeat a directory. Look here first, in this order, a
 2. For a question about a company or a role, search the vault before the web: the Program and Contact notes, then the dossier, then `Building System`. Cite the note path you used.
 3. For a company fact the vault does not hold, read `references/web-order.md` and follow it: the company's own pages through Jina first, a search only to find a URL.
 4. For a PDF, never use the Read tool, `pdftotext` or `pypdf`. Run `mineru-pdf FILE.pdf` and read the Markdown path it prints, in pieces. If the command is missing, stop and tell Anant.
-5. Read `references/status.md` for tool state that changes (Firecrawl credits, vault ignore rules, missing folders). It is dated: verify a line before you rely on it.
 
 ## Output contract
 When you report where something came from, give the vault path or the URL, and the date you read it.
@@ -36,4 +35,3 @@ Writing a note: use writing-internship-notes. Researching one company: use resea
 ## Reference index
 - `references/jarvis-map.md`: paths and owners. Read at step 1.
 - `references/web-order.md`: the web source order and the people-search limits. Read at step 3.
-- `references/status.md`: dated tool and vault state. Read at step 5.

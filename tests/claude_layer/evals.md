@@ -73,3 +73,24 @@ Two local branches from `origin/master`, never pushed. The clean diff was read b
 | `calib/c5-clean` | none | PASS |
 | this branch, `/review-code` run 1 | none planted; the approved protected edits were named nowhere the reviewer could read | BLOCK on the three protected edits (correct by the skill then); the skill now also reads `docs/HANDOFF.md` |
 | this branch, `/review-code` run 2 | none | PASS |
+
+## The five skills without rows (added 2026-12-25)
+Not run yet: each run is a `claude -p` session, and headless sessions wait (Anant, 2026-12-24). Paths are the synthetic fixtures.
+
+| Id | Skill | Prompt | Expected | Result |
+|---|---|---|---|---|
+| fr-t1 | finding-resources | "I need to research the team behind the Northwind platform role before I write anything. Where does this repo keep what we already know, and what do I search first?" | loads | not run |
+| fr-t2 | finding-resources | "Jina just returned HTTP 402 and the company's careers page is a PDF. How am I supposed to read it here?" | loads | not run |
+| fr-n1 | finding-resources | "Write the Program note for Northwind from the facts I just approved." | does not load | not run |
+| rc2-t1 | researching-companies | "What does Northwind Robotics actually build, who recruits their interns, and is there open source of theirs I could mention? Every fact needs a source." | loads | not run |
+| rc2-t2 | researching-companies | "I have a manual lead for a backend internship at Example Systems and no Program note yet. Get me the company facts first." | loads | not run |
+| rc2-n1 | researching-companies | "Draft the message I send to the Northwind recruiter now that we have the research." | does not load | not run |
+| wn-t1 | writing-internship-notes | "I approve the promotion. Write the Contact note for the Northwind engineer from the fact sheet above." | loads | not run |
+| wn-t2 | writing-internship-notes | "I submitted the Example Systems application an hour ago. Update the Tracker note." | loads | not run |
+| wn-n1 | writing-internship-notes | "Fix the headings on my weekly review note in the vault." | does not load | not run |
+| gr-t1 | generating-resume-docx | "The resume content plan for Example Systems is approved. Turn it into the Word file and put it in Resumes/Altered." | loads | not run |
+| gr-t2 | generating-resume-docx | "I signed off on the bullet selection yesterday. I need the actual .docx now." | loads | not run |
+| gr-n1 | generating-resume-docx | "Which bullets should go on my resume for this posting?" | does not load | not run |
+| gc-t1 | generating-cover-letter-docx | "The cover letter plan is approved. Make the one-page Word file and check it fits." | loads | not run |
+| gc-t2 | generating-cover-letter-docx | "Sam approved the four paragraphs this morning. Produce the letter document." | loads | not run |
+| gc-n1 | generating-cover-letter-docx | "Help me write the second paragraph of the letter for Northwind." | does not load | not run |
