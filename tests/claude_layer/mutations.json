@@ -794,10 +794,10 @@
  {
   "id": "C5-D1",
   "file": ".claude/skills/generating-resume-docx/scripts/generate_resume_docx.py",
-  "old": "    normal.font.name = plan.font",
-  "new": "    normal.font.name = \"Comic Sans MS\"",
-  "test": "tests/claude_layer/test_verify_docx.py::test_generator_output_passes",
-  "what": "resume font ignores the plan"
+  "old": "    run.font.name = LAYOUT[\"font\"]",
+  "new": "    run.font.name = \"Comic Sans MS\"",
+  "test": "tests/claude_layer/test_resume_generator.py::test_generated_resume_matches_the_reference_layout",
+  "what": "resume font ignores the layout"
  },
  {
   "id": "C5-D2",
@@ -1136,6 +1136,302 @@
   "what": "a wrong file suffix is accepted"
  },
  {
+  "id": "RL-21",
+  "file": ".claude/skills/generating-resume-docx/scripts/generate_resume_docx.py",
+  "old": "= section.bottom_margin = Twips(LAYOUT[\"margin\"])",
+  "new": "= section.bottom_margin = Twips(1440)",
+  "test": "tests/claude_layer/test_resume_generator.py::test_generated_resume_matches_the_reference_layout",
+  "what": "the margins are not the reference's"
+ },
+ {
+  "id": "RL-22",
+  "file": ".claude/skills/generating-resume-docx/scripts/generate_resume_docx.py",
+  "old": "fmt.tab_stops.add_tab_stop(Twips(LAYOUT[\"right_tab\"]), WD_TAB_ALIGNMENT.RIGHT)",
+  "new": "fmt.tab_stops.add_tab_stop(Twips(9000), WD_TAB_ALIGNMENT.RIGHT)",
+  "test": "tests/claude_layer/test_resume_generator.py::test_generated_resume_matches_the_reference_layout",
+  "what": "the right tab stop is in the wrong place"
+ },
+ {
+  "id": "RL-23",
+  "file": ".claude/skills/generating-resume-docx/scripts/generate_resume_docx.py",
+  "old": "add_run(par, \"\\t\" + line[\"date\"])",
+  "new": "add_run(par, \" \" + line[\"date\"])",
+  "test": "tests/claude_layer/test_resume_generator.py::test_generated_resume_matches_the_reference_layout",
+  "what": "a date follows a space and not a real w:tab"
+ },
+ {
+  "id": "RL-24",
+  "file": ".claude/skills/generating-resume-docx/scripts/generate_resume_docx.py",
+  "old": "add_run(par, line[\"head\"], italic=True)",
+  "new": "add_run(par, line[\"head\"])",
+  "test": "tests/claude_layer/test_resume_generator.py::test_generated_resume_matches_the_reference_layout",
+  "what": "a skills label is not italic"
+ },
+ {
+  "id": "RL-25",
+  "file": ".claude/skills/generating-resume-docx/scripts/generate_resume_docx.py",
+  "old": "    if words > ONE_PAGE_WORD_CEILING:",
+  "new": "    if words >= ONE_PAGE_WORD_CEILING:",
+  "test": "tests/claude_layer/test_resume_generator.py::test_unsafe_plan_is_refused_and_writes_nothing",
+  "what": "a resume at exactly 490 words is refused"
+ },
+ {
+  "id": "RL-26",
+  "file": ".claude/skills/generating-resume-docx/scripts/generate_resume_docx.py",
+  "old": "    if bullets > MAX_BULLETS:",
+  "new": "    if bullets >= MAX_BULLETS:",
+  "test": "tests/claude_layer/test_resume_generator.py::test_unsafe_plan_is_refused_and_writes_nothing",
+  "what": "a resume at exactly 12 bullets is refused"
+ },
+ {
+  "id": "RL-27",
+  "file": ".claude/skills/generating-resume-docx/scripts/generate_resume_docx.py",
+  "old": "    if ext.stale(bank, docx):",
+  "new": "    if False:",
+  "test": "tests/claude_layer/test_resume_generator.py::test_bank_round_trip_and_a_stale_bank_is_refused_everywhere",
+  "what": "a stale bank is used to build"
+ },
+ {
+  "id": "RL-28",
+  "file": ".claude/skills/generating-resume-docx/scripts/generate_resume_docx.py",
+  "old": "        if not SOURCE_RE.match(source):",
+  "new": "        if False:",
+  "test": "tests/claude_layer/test_resume_generator.py::test_unsafe_plan_is_refused_and_writes_nothing",
+  "what": "a source of the wrong shape is accepted"
+ },
+ {
+  "id": "RL-29",
+  "file": ".claude/skills/generating-resume-docx/scripts/generate_resume_docx.py",
+  "old": "elif source.startswith(\"bank:\") and source[5:] not in ids:",
+  "new": "elif False:",
+  "test": "tests/claude_layer/test_resume_generator.py::test_unsafe_plan_is_refused_and_writes_nothing",
+  "what": "a bank id that does not exist is cited"
+ },
+ {
+  "id": "RL-30",
+  "file": ".claude/skills/generating-resume-docx/scripts/generate_resume_docx.py",
+  "old": "        elif status != \"approved\" and not draft:",
+  "new": "        elif False:",
+  "test": "tests/claude_layer/test_resume_generator.py::test_unsafe_plan_is_refused_and_writes_nothing",
+  "what": "an unapproved line is built into a final file"
+ },
+ {
+  "id": "RL-31",
+  "file": ".claude/skills/generating-resume-docx/scripts/generate_resume_docx.py",
+  "old": "        elif status != \"approved\" and not draft:",
+  "new": "        elif status != \"approved\":",
+  "test": "tests/claude_layer/test_resume_generator.py::test_unsafe_plan_is_refused_and_writes_nothing",
+  "what": "a draft preview refuses an unapproved line"
+ },
+ {
+  "id": "RL-32",
+  "file": ".claude/skills/generating-resume-docx/scripts/generate_resume_docx.py",
+  "old": "    if not draft:\n        errors += safety.approver_errors",
+  "new": "    if False:\n        errors += safety.approver_errors",
+  "test": "tests/claude_layer/test_resume_generator.py::test_unsafe_plan_is_refused_and_writes_nothing",
+  "what": "a final file needs no approver"
+ },
+ {
+  "id": "RL-33",
+  "file": ".claude/skills/generating-resume-docx/scripts/generate_resume_docx.py",
+  "old": "    errors = shape_errors(plan)\n    if errors:\n        return errors",
+  "new": "    errors = shape_errors(plan)\n    if False:\n        return errors",
+  "test": "tests/claude_layer/test_resume_generator.py::test_unsafe_plan_is_refused_and_writes_nothing",
+  "what": "a malformed plan reaches the writer"
+ },
+ {
+  "id": "RL-34",
+  "file": ".claude/skills/generating-resume-docx/scripts/generate_resume_docx.py",
+  "old": "if not bad and isinstance(line.get(\"text\"), str) and not line[\"words\"]",
+  "new": "if False and not line[\"words\"]",
+  "test": "tests/claude_layer/test_resume_generator.py::test_unsafe_plan_is_refused_and_writes_nothing",
+  "what": "a bullet outside its word range is built"
+ },
+ {
+  "id": "RL-35",
+  "file": ".claude/skills/generating-resume-docx/scripts/generate_resume_docx.py",
+  "old": "    if plan.get(\"bank_sha256\") != bank[\"sha256\"]:",
+  "new": "    if False:",
+  "test": "tests/claude_layer/test_resume_generator.py::test_unsafe_plan_is_refused_and_writes_nothing",
+  "what": "a plan made from another bank is built"
+ },
+ {
+  "id": "RL-36",
+  "file": ".claude/skills/generating-resume-docx/scripts/generate_resume_docx.py",
+  "old": "        errors += safety.dash_errors(line[\"label\"], line[\"text\"])",
+  "new": "        pass",
+  "test": "tests/claude_layer/test_resume_generator.py::test_unsafe_plan_is_refused_and_writes_nothing",
+  "what": "the dash filter skips the rendered text"
+ },
+ {
+  "id": "RL-37",
+  "file": ".claude/skills/generating-resume-docx/scripts/generate_resume_docx.py",
+  "old": "            errors += safety.line_errors(line[\"label\"], text)",
+  "new": "            pass",
+  "test": "tests/claude_layer/test_resume_generator.py::test_unsafe_plan_is_refused_and_writes_nothing",
+  "what": "an empty line is written"
+ },
+ {
+  "id": "RL-38",
+  "file": ".claude/skills/generating-resume-docx/scripts/generate_resume_docx.py",
+  "old": "link.set(qn(\"r:id\"), doc.part.relate_to(url, RT.HYPERLINK, is_external=True))",
+  "new": "link.set(qn(\"r:id\"), doc.part.relate_to(url + \"x\", RT.HYPERLINK, is_external=True))",
+  "test": "tests/claude_layer/test_resume_generator.py::test_generated_resume_matches_the_reference_layout",
+  "what": "a link target is changed from the bank's"
+ },
+ {
+  "id": "RL-39",
+  "file": ".claude/skills/generating-resume-docx/scripts/generate_resume_docx.py",
+  "old": "<w:ind w:left=\"{b[\"left\"]}\" w:hanging=\"{b[\"hanging\"]}\"/>",
+  "new": "<w:ind w:left=\"720\" w:hanging=\"{b[\"hanging\"]}\"/>",
+  "test": "tests/claude_layer/test_resume_generator.py::test_generated_resume_matches_the_reference_layout",
+  "what": "the bullet list indent is not the reference's"
+ },
+ {
+  "id": "RL-40",
+  "file": ".claude/skills/generating-resume-docx/scripts/generate_resume_docx.py",
+  "old": "    errors += safety.path_errors(out, REPO, \".docx\", draft=draft, overwrite=overwrite)",
+  "new": "    pass",
+  "test": "tests/claude_layer/test_resume_generator.py::test_resume_is_written_only_where_the_shared_guard_allows_and_main_never_raises",
+  "what": "a resume is written inside this repo"
+ },
+ {
+  "id": "RL-41",
+  "file": ".claude/skills/generating-resume-docx/scripts/generate_resume_docx.py",
+  "old": "    errors = safety.path_errors(out, REPO, \".json\", draft=None, overwrite=args.overwrite)",
+  "new": "    errors = []",
+  "test": "tests/claude_layer/test_resume_generator.py::test_resume_is_written_only_where_the_shared_guard_allows_and_main_never_raises",
+  "what": "a plan is written inside this repo"
+ },
+ {
+  "id": "RL-42",
+  "file": ".claude/skills/generating-resume-docx/scripts/generate_resume_docx.py",
+  "old": "    text = re.sub(r\"\\s*\\u2014\\s*\", \", \", text)",
+  "new": "    text = text",
+  "test": "tests/claude_layer/test_resume_generator.py::test_bank_round_trip_and_a_stale_bank_is_refused_everywhere",
+  "what": "an em dash in the bank is copied into the plan"
+ },
+ {
+  "id": "RL-43",
+  "file": ".claude/skills/generating-resume-docx/scripts/generate_resume_docx.py",
+  "old": "return plan_path.with_name(f\"{name} DRAFT.docx\" if draft else f\"{name}.docx\")",
+  "new": "return plan_path.with_name(f\"{name}.docx\")",
+  "test": "tests/claude_layer/test_resume_generator.py::test_resume_is_written_only_where_the_shared_guard_allows_and_main_never_raises",
+  "what": "a preview is not named DRAFT"
+ },
+ {
+  "id": "RL-44",
+  "file": ".claude/skills/generating-resume-docx/scripts/generate_resume_docx.py",
+  "old": "certs = \", \".join(plan[\"certifications\"][\"items\"])",
+  "new": "certs = \" | \".join(plan[\"certifications\"][\"items\"])",
+  "test": "tests/claude_layer/test_resume_generator.py::test_generated_resume_matches_the_reference_layout",
+  "what": "the certifications are not one comma line"
+ },
+ {
+  "id": "RL-45",
+  "file": ".claude/skills/generating-resume-docx/scripts/generate_resume_docx.py",
+  "old": "bold=LAYOUT[\"education_bold\"] if kind == \"education\" else True",
+  "new": "bold=True",
+  "test": "tests/claude_layer/test_resume_generator.py::test_an_edited_education_line_falls_back_to_the_plain_style",
+  "what": "the education line is bold"
+ },
+ {
+  "id": "RL-46",
+  "file": ".claude/skills/generating-resume-docx/scripts/generate_resume_docx.py",
+  "old": "            add_run(par, line[\"head\"], bold=True)",
+  "new": "            add_run(par, line[\"head\"])",
+  "test": "tests/claude_layer/test_resume_generator.py::test_generated_resume_matches_the_reference_layout",
+  "what": "a project lead-in is not bold"
+ },
+ {
+  "id": "RL-47",
+  "file": ".claude/skills/generating-resume-docx/scripts/generate_resume_docx.py",
+  "old": "    if item[\"url\"] and LAYOUT[\"link_text\"] == \"url\":",
+  "new": "    if False:",
+  "test": "tests/claude_layer/test_resume_generator.py::test_generated_resume_matches_the_reference_layout",
+  "what": "a link prints its label and not its address"
+ },
+ {
+  "id": "RL-48",
+  "file": ".claude/skills/generating-resume-docx/scripts/extract_resume_bank.py",
+  "old": "        elif child.tag == W + \"tab\":",
+  "new": "        elif False:",
+  "test": "tests/claude_layer/test_resume_generator.py::test_bank_round_trip_and_a_stale_bank_is_refused_everywhere",
+  "what": "a real w:tab is not read as a tab"
+ },
+ {
+  "id": "RL-49",
+  "file": ".claude/skills/generating-resume-docx/scripts/extract_resume_bank.py",
+  "old": "        if \"\\t\" in piece[\"text\"]:",
+  "new": "        if False:",
+  "test": "tests/claude_layer/test_resume_generator.py::test_bank_round_trip_and_a_stale_bank_is_refused_everywhere",
+  "what": "a tab does not split the date off"
+ },
+ {
+  "id": "RL-50",
+  "file": ".claude/skills/generating-resume-docx/scripts/extract_resume_bank.py",
+  "old": "        if ch in \"([\":",
+  "new": "        if False:",
+  "test": "tests/claude_layer/test_resume_generator.py::test_bank_round_trip_and_a_stale_bank_is_refused_everywhere",
+  "what": "a comma inside brackets splits a skill"
+ },
+ {
+  "id": "RL-51",
+  "file": ".claude/skills/generating-resume-docx/scripts/extract_resume_bank.py",
+  "old": "    return bank.get(\"sha256\") != sha256_of(docx)",
+  "new": "    return False",
+  "test": "tests/claude_layer/test_resume_generator.py::test_bank_round_trip_and_a_stale_bank_is_refused_everywhere",
+  "what": "a stale bank is called current"
+ },
+ {
+  "id": "RL-52",
+  "file": ".claude/skills/generating-resume-docx/scripts/extract_resume_bank.py",
+  "old": "        if not args.refresh:",
+  "new": "        if False:",
+  "test": "tests/claude_layer/test_resume_generator.py::test_bank_round_trip_and_a_stale_bank_is_refused_everywhere",
+  "what": "a stale bank is replaced without --refresh"
+ },
+ {
+  "id": "RL-53",
+  "file": ".claude/skills/generating-resume-docx/scripts/extract_resume_bank.py",
+  "old": "        if not backup.exists():",
+  "new": "        if False:",
+  "test": "tests/claude_layer/test_resume_generator.py::test_bank_round_trip_and_a_stale_bank_is_refused_everywhere",
+  "what": "the old bank is not kept on refresh"
+ },
+ {
+  "id": "RL-54",
+  "file": ".claude/skills/generating-resume-docx/scripts/extract_resume_bank.py",
+  "old": "        if old_sha == bank[\"sha256\"]:",
+  "new": "        if False:",
+  "test": "tests/claude_layer/test_resume_generator.py::test_bank_round_trip_and_a_stale_bank_is_refused_everywhere",
+  "what": "a current bank is not left alone"
+ },
+ {
+  "id": "RL-55",
+  "file": ".claude/skills/generating-resume-docx/scripts/extract_resume_bank.py",
+  "old": "            if key is None or key in groups:",
+  "new": "            if False:",
+  "test": "tests/claude_layer/test_resume_generator.py::test_bank_round_trip_and_a_stale_bank_is_refused_everywhere",
+  "what": "an unknown section heading is guessed"
+ },
+ {
+  "id": "RL-56",
+  "file": ".claude/skills/generating-resume-docx/scripts/extract_resume_bank.py",
+  "old": "    if \"\".join(piece[\"raw\"] for piece in pieces) !=",
+  "new": "    if False and \"\".join(piece[\"raw\"] for piece in pieces) !=",
+  "test": "tests/claude_layer/test_resume_generator.py::test_bank_round_trip_and_a_stale_bank_is_refused_everywhere",
+  "what": "text the extractor does not read is dropped silently"
+ },
+ {
+  "id": "RL-57",
+  "file": ".claude/skills/generating-resume-docx/scripts/extract_resume_bank.py",
+  "old": "    except (zipfile.BadZipFile, zipfile.LargeZipFile, KeyError, ET.ParseError, zlib.error, RuntimeError, EOFError, NotImplementedError) as e:",
+  "new": "    except (zipfile.BadZipFile, KeyError, ET.ParseError) as e:",
+  "test": "tests/claude_layer/test_resume_generator.py::test_bank_round_trip_and_a_stale_bank_is_refused_everywhere",
+  "what": "a corrupt or encrypted DOCX gives a traceback"
+ },
+ {
   "id": "RL-58",
   "file": ".claude/skills/generating-resume-docx/scripts/docx_safety.py",
   "old": "unicodedata.category(c) not in (\"Cf\", \"Mn\") and c not in FILLERS",
@@ -1208,6 +1504,54 @@
   "what": "a Unicode dash other than the minus sign passes"
  },
  {
+  "id": "RL-67",
+  "file": ".claude/skills/generating-resume-docx/scripts/generate_resume_docx.py",
+  "old": "if \"\\t\" in text:",
+  "new": "if False:",
+  "test": "tests/claude_layer/test_resume_generator.py::test_unsafe_plan_is_refused_and_writes_nothing",
+  "what": "a typed tab in a plan field is written"
+ },
+ {
+  "id": "RL-68",
+  "file": ".claude/skills/generating-resume-docx/scripts/extract_resume_bank.py",
+  "old": "any(child.tag not in (W + \"p\", W + \"sectPr\") for child in body)",
+  "new": "body.find(W + \"tbl\") is not None",
+  "test": "tests/claude_layer/test_resume_generator.py::test_bank_round_trip_and_a_stale_bank_is_refused_everywhere",
+  "what": "a paragraph inside a content control is dropped silently"
+ },
+ {
+  "id": "RL-69",
+  "file": ".claude/skills/generating-resume-docx/scripts/extract_resume_bank.py",
+  "old": "elif child.tag not in RUN_KEEP and not (child.tag == W + \"br\" and child.get(W + \"type\") == \"page\"):",
+  "new": "elif False:",
+  "test": "tests/claude_layer/test_resume_generator.py::test_bank_round_trip_and_a_stale_bank_is_refused_everywhere",
+  "what": "a non-breaking hyphen or line break is dropped silently"
+ },
+ {
+  "id": "RL-70",
+  "file": ".claude/skills/generating-resume-docx/scripts/generate_resume_docx.py",
+  "old": "    except safety.Unreadable as e:",
+  "new": "    except KeyError as e:",
+  "test": "tests/claude_layer/test_resume_generator.py::test_resume_is_written_only_where_the_shared_guard_allows_and_main_never_raises",
+  "what": "a missing plan file gives a traceback"
+ },
+ {
+  "id": "RL-71",
+  "file": ".claude/skills/generating-resume-docx/scripts/extract_resume_bank.py",
+  "old": "raise Unreadable(f\"cannot read {pathlib.Path(path).name}: {e.strerror}\") from e",
+  "new": "raise Refusal(f\"cannot read {pathlib.Path(path).name}: {e.strerror}\") from e",
+  "test": "tests/claude_layer/test_resume_generator.py::test_bank_round_trip_and_a_stale_bank_is_refused_everywhere",
+  "what": "a missing DOCX exits 1 and not 2"
+ },
+ {
+  "id": "RL-72",
+  "file": ".claude/skills/generating-resume-docx/scripts/extract_resume_bank.py",
+  "old": "raise Unreadable(f\"cannot read the bank",
+  "new": "raise Refusal(f\"cannot read the bank",
+  "test": "tests/claude_layer/test_resume_generator.py::test_bank_round_trip_and_a_stale_bank_is_refused_everywhere",
+  "what": "a missing bank exits 1 and not 2"
+ },
+ {
   "id": "RL-73",
   "file": ".claude/skills/generating-resume-docx/scripts/docx_safety.py",
   "old": "(\"Cf\", \"Mn\")",
@@ -1230,5 +1574,157 @@
   "new": "",
   "test": "tests/claude_layer/test_docx_safety.py::test_each_rule_refuses_its_unsafe_value",
   "what": "a line separator or a noncharacter reaches the writer"
+ },
+ {
+  "id": "RL-76",
+  "file": ".claude/skills/generating-resume-docx/scripts/extract_resume_bank.py",
+  "old": "zlib.error, RuntimeError, EOFError",
+  "new": "zlib.error, EOFError",
+  "test": "tests/claude_layer/test_resume_generator.py::test_bank_round_trip_and_a_stale_bank_is_refused_everywhere",
+  "what": "an encrypted DOCX gives a traceback"
+ },
+ {
+  "id": "RL-77",
+  "file": ".claude/skills/generating-resume-docx/scripts/extract_resume_bank.py",
+  "old": "(W + \"rPr\", W + \"t\", W + \"tab\", W + \"lastRenderedPageBreak\")",
+  "new": "(W + \"rPr\", W + \"t\", W + \"tab\")",
+  "test": "tests/claude_layer/test_resume_generator.py::test_bank_round_trip_and_a_stale_bank_is_refused_everywhere",
+  "what": "a real Word file with a page-break marker is refused"
+ },
+ {
+  "id": "RL-78",
+  "file": ".claude/skills/generating-resume-docx/scripts/extract_resume_bank.py",
+  "old": "not (child.tag == W + \"br\" and child.get(W + \"type\") == \"page\")",
+  "new": "True",
+  "test": "tests/claude_layer/test_resume_generator.py::test_bank_round_trip_and_a_stale_bank_is_refused_everywhere",
+  "what": "a real Word file with a page break is refused"
+ },
+ {
+  "id": "RL-79",
+  "file": ".claude/skills/generating-resume-docx/scripts/generate_resume_docx.py",
+  "old": "    except (KeyError, TypeError, AttributeError, IndexError) as e:",
+  "new": "    except KeyError as e:",
+  "test": "tests/claude_layer/test_resume_generator.py::test_resume_is_written_only_where_the_shared_guard_allows_and_main_never_raises",
+  "what": "a bank of the wrong shape gives a traceback"
+ },
+ {
+  "id": "RL-80",
+  "file": ".claude/skills/generating-resume-docx/scripts/extract_resume_bank.py",
+  "old": "    no_bullets(pars, \"projects\")\n",
+  "new": "    pass\n",
+  "test": "tests/claude_layer/test_resume_generator.py::test_bank_round_trip_and_a_stale_bank_is_refused_everywhere",
+  "what": "a bullet in the projects section is read as a project"
+ },
+ {
+  "id": "RL-81",
+  "file": ".claude/skills/generating-resume-docx/scripts/generate_resume_docx.py",
+  "old": "runs and \"\".join(text for text, _ in runs) == flat:",
+  "new": "runs:",
+  "test": "tests/claude_layer/test_resume_generator.py::test_generated_resume_matches_the_reference_layout",
+  "what": "an edited project keeps the old emphasis runs"
+ },
+ {
+  "id": "RL-82",
+  "file": ".claude/skills/generating-resume-docx/scripts/generate_resume_docx.py",
+  "old": "add_par(doc, after=LAYOUT[\"project_after\"], left=LAYOUT[\"project_left\"])",
+  "new": "add_par(doc, after=LAYOUT[\"project_after\"])",
+  "test": "tests/claude_layer/test_resume_generator.py::test_generated_resume_matches_the_reference_layout",
+  "what": "project paragraphs lose their left indent"
+ },
+ {
+  "id": "RL-83",
+  "file": ".claude/skills/generating-resume-docx/scripts/extract_resume_bank.py",
+  "old": "        flags = (\"b\" if piece[\"bold\"] else \"\") + (\"i\" if piece[\"italic\"] else \"\")",
+  "new": "        flags = \"\"",
+  "test": "tests/claude_layer/test_resume_generator.py::test_generated_resume_matches_the_reference_layout",
+  "what": "inline bold and italic are dropped from the bank runs"
+ },
+ {
+  "id": "RL-84",
+  "file": ".claude/skills/generating-resume-docx/scripts/generate_resume_docx.py",
+  "old": "bullets = sum(line[\"kind\"] == \"bullet\" for line in lines)",
+  "new": "bullets = sum(line[\"kind\"] in (\"bullet\", \"project\") for line in lines)",
+  "test": "tests/claude_layer/test_resume_generator.py::test_unsafe_plan_is_refused_and_writes_nothing",
+  "what": "project paragraphs count against the bullet ceiling"
+ },
+ {
+  "id": "RL-85",
+  "file": ".claude/skills/generating-resume-docx/scripts/extract_resume_bank.py",
+  "old": "\"runs\": runs_of(left)})",
+  "new": "\"runs\": [[squash(joined(left)), \"\"]]})",
+  "test": "tests/claude_layer/test_resume_generator.py::test_generated_resume_matches_the_reference_layout",
+  "what": "the education line loses its italic degree"
+ },
+ {
+  "id": "RL-86",
+  "file": ".claude/skills/generating-resume-docx/scripts/extract_resume_bank.py",
+  "old": "            plain += piece[\"text\"]",
+  "new": "            plain = piece[\"text\"]",
+  "test": "tests/claude_layer/test_resume_generator.py::test_bank_round_trip_and_a_stale_bank_is_refused_everywhere",
+  "what": "a contact item split across two Word runs loses its first part"
+ },
+ {
+  "id": "RL-87",
+  "file": ".claude/skills/generating-resume-docx/scripts/generate_resume_docx.py",
+  "old": "    return f\"{left} to {right}\" if dated(left) and dated(right) else f\"{left}, {right}\"",
+  "new": "    return f\"{left} to {right}\"",
+  "test": "tests/claude_layer/test_resume_generator.py::test_plain_maps_a_spaced_hyphen_and_dashes_to_words",
+  "what": "a spaced hyphen between words reads as a date range"
+ },
+ {
+  "id": "RL-88",
+  "file": ".claude/skills/generating-resume-docx/scripts/generate_resume_docx.py",
+  "old": "    text = text.translate({0x2018: \"'\", 0x2019: \"'\", 0x201c: '\"', 0x201d: '\"'})          # curly quotes read as pasted text\n",
+  "new": "",
+  "test": "tests/claude_layer/test_resume_generator.py::test_plain_maps_a_spaced_hyphen_and_dashes_to_words",
+  "what": "curly quotes survive into the plan"
+ },
+ {
+  "id": "RL-89",
+  "file": ".claude/skills/generating-resume-docx/scripts/generate_resume_docx.py",
+  "old": "    return text[1:-1].strip() if text.startswith(\"[\") and text.endswith(\"]\") else text",
+  "new": "    return text",
+  "test": "tests/claude_layer/test_resume_generator.py::test_date_text_drops_the_brackets_that_wrap_a_whole_range",
+  "what": "a bracketed date range keeps its brackets"
+ },
+ {
+  "id": "RL-90",
+  "file": ".claude/skills/generating-resume-docx/scripts/generate_resume_docx.py",
+  "old": "{kinds.count('bullet')} bullets",
+  "new": "{kinds.count('bullet') + kinds.count('project')} bullets",
+  "test": "tests/claude_layer/test_resume_generator.py::test_resume_is_written_only_where_the_shared_guard_allows_and_main_never_raises",
+  "what": "the build message counts project paragraphs as bullets"
+ },
+ {
+  "id": "RL-91",
+  "file": ".claude/skills/generating-resume-docx/scripts/generate_resume_docx.py",
+  "old": "\"spacer_after_name\": True,",
+  "new": "\"spacer_after_name\": False,",
+  "test": "tests/claude_layer/test_resume_generator.py::test_generated_resume_matches_the_reference_layout",
+  "what": "the empty paragraph under the name is dropped"
+ },
+ {
+  "id": "RL-92",
+  "file": ".claude/skills/generating-resume-docx/scripts/generate_resume_docx.py",
+  "old": "    color.set(qn(\"w:val\"), LAYOUT[\"link_color\"])\n",
+  "new": "",
+  "test": "tests/claude_layer/test_resume_generator.py::test_generated_resume_matches_the_reference_layout",
+  "what": "links lose their colour"
+ },
+ {
+  "id": "RL-93",
+  "file": ".claude/skills/generating-resume-docx/scripts/generate_resume_docx.py",
+  "old": "bold or None, italic or None                          # an absent",
+  "new": "bold, italic                          # an absent",
+  "test": "tests/claude_layer/test_resume_generator.py::test_a_run_switched_off_carries_no_bold_or_italic_element",
+  "what": "a plain run is written with bold switched off"
+ },
+ {
+  "id": "RL-94",
+  "file": ".claude/skills/generating-resume-docx/scripts/generate_resume_docx.py",
+  "old": "\"left\": 793, \"hanging\": 360}",
+  "new": "\"left\": 288, \"hanging\": 360}",
+  "test": "tests/claude_layer/test_resume_generator.py::test_generated_resume_matches_the_reference_layout",
+  "what": "the bullet indent differs from the reference list"
  }
 ]
