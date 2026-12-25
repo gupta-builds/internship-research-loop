@@ -13,7 +13,7 @@ The last step of a phase, run from inside the phase's worktree. Follow the steps
 
 ## Step 1: Run the script
 - Run `bash .claude/skills/finish-phase/scripts/finish_phase.sh` outside the Bash sandbox (`dangerouslyDisableSandbox: true`). Its mutation step edits and restores files under `.claude/`, which the sandbox denies. It has no allow entry, on purpose, so Anant sees a prompt and approves it.
-- The script stops at the first failure and runs: a clean tree and at least one commit ahead of `origin/master`, then the test suite, then the Claude-layer lint, then the mutation runner.
+- The script stops at the first failure and runs: a clean tree and at least one commit ahead of `origin/master`, then the test suite, then the Claude-layer lint, then the mutation runner, then the seeded sampler (`sample_mutations.py`), which only reports: read its survivors and say what they are.
 - On exit 1 it prints `NOT READY: <reason>`. On exit 2 it prints `VALIDATOR NOT RUN: <reason>`. On either, show the script's whole output as printed and stop. Do not fix the cause, do not retry with different commands, and do not go on to the review. A check that did not run is not a pass.
 
 ## Step 2: Review

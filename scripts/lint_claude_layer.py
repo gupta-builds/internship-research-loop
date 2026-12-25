@@ -31,6 +31,11 @@ import yaml
 AGENT_KEYS = {"name", "description", "tools", "disallowedTools", "model", "effort",
               "skills", "hooks", "color", "maxTurns"}
 AGENT_BANNED_TOOLS = {"Agent", "Task", "AskUserQuestion"}
+# never submit, send or post: no agent or allow rule may hold a tool that does
+SEND_TOOL_RE = re.compile(r"mcp__.*(send|submit|post|publish|reply)", re.I)
+# untrusted text: an agent that reads the web holds no tool that writes a file or a note
+WEB_TOOL_RE = re.compile(r"^(WebFetch|WebSearch|mcp__jina__.*)$")
+WRITE_TOOL_RE = re.compile(r"^(Write|Edit|MultiEdit|NotebookEdit|mcp__jarvis.*__(vault_(write|patch|append|move|copy|delete)|write_file|edit_file|move_file))$")
 AGENT_BODY_MAX = 40
 AGENT_DESC_MAX = 300
 
@@ -146,9 +151,15 @@ def check_agents(root, skills):
                 out.append((rel, 1, "agent", f"missing {key}"))
         for key in sorted(set(fm) - AGENT_KEYS):
             out.append((rel, 1, "agent", f"key '{key}' is not allowed"))
-        for tool in as_list(fm.get("tools")):
-            if tool in AGENT_BANNED_TOOLS:
+        tools = as_list(fm.get("tools"))
+        if not tools:
+            out.append((rel, 1, "agent", "no tools list, so it inherits every tool"))
+        for tool in tools:
+            if tool in AGENT_BANNED_TOOLS or SEND_TOOL_RE.match(tool):
                 out.append((rel, 1, "agent", f"tool '{tool}' is not allowed in an agent"))
+        writes = [t for t in tools if WRITE_TOOL_RE.match(t)]
+        if writes and any(WEB_TOOL_RE.match(t) for t in tools):
+            out.append((rel, 1, "agent", f"reads the web and holds '{writes[0]}'; untrusted text must not reach a write"))
         for name in as_list(fm.get("skills")):
             if name not in skills:
                 out.append((rel, 1, "agent", f"skills: '{name}' is not a skill folder"))
@@ -280,6 +291,8 @@ def check_settings(root):
         return [(rel, 0, "settings", f"not valid JSON: {e}")]
     out = []
     deny = (data.get("permissions") or {}).get("deny", [])
+    allow = (data.get("permissions") or {}).get("allow", [])
+    out.extend((rel, 0, "settings", f"a tool that sends is allowed: {a}") for a in allow if SEND_TOOL_RE.match(a))
     out.extend((rel, 0, "settings", f"deny entry missing: {d}") for d in DENY_REQUIRED if d not in deny)
     for event, groups in (data.get("hooks") or {}).items():
         for group in groups:

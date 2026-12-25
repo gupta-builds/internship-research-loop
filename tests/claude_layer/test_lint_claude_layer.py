@@ -71,6 +71,30 @@ def test_missing_claude_folder_cannot_run(tmp_path):
 
 #### agents
 
+@pytest.mark.parametrize("tools, needle", [
+    ("Read, WebFetch, mcp__jarvis__vault_write", "reads the web"),
+    ("Read, mcp__jina__read_url, Edit", "reads the web"),
+    ("Read, mcp__gmail__send_email", "not allowed"),
+    ("", "inherits every tool"),
+])
+def test_an_agent_cannot_mix_web_and_write_or_send(tree, tools, needle):
+    write(tree, ".claude/agents/helper.md",
+          f"---\nname: helper\ndescription: Does one thing.\ntools: {tools}\nskills:\n  - doing-things\n---\nBody.\n")
+    assert any(needle in f[3] for f in L.lint(tree))
+
+
+def test_a_web_reader_without_write_tools_passes(tree):
+    write(tree, ".claude/agents/helper.md",
+          "---\nname: helper\ndescription: Does one thing.\ntools: Read, WebFetch, mcp__jarvis__vault_read\n"
+          "skills:\n  - doing-things\n---\nBody.\n")
+    assert L.lint(tree) == []
+
+
+def test_an_allowed_send_tool_is_a_finding(tree):
+    data = {**SETTINGS, "permissions": {**SETTINGS["permissions"], "allow": ["mcp__slack__post_message"]}}
+    write(tree, ".claude/settings.json", json.dumps(data))
+    assert checks(tree) == {"settings"}
+
 @pytest.mark.parametrize("front, body", [
     ("name: helper\ndescription: x\ncolour: red\nskills: [doing-things]", "Body."),   # misspelled key
     ("name: helper\ndescription: x\ntools: Read, Agent\nskills: [doing-things]", "Body."),
@@ -255,7 +279,7 @@ def shared_tree(tree, monkeypatch, owners):
     """add agents named in owners, each preloading doing-things, and share the skill with helper."""
     for name in owners:
         write(tree, f".claude/agents/{name}.md",
-              f"---\nname: {name}\ndescription: x\nskills:\n  - doing-things\n---\nBody.\n")
+              f"---\nname: {name}\ndescription: x\ntools: Read\nskills:\n  - doing-things\n---\nBody.\n")
     monkeypatch.setattr(L, "SHARED_OWNERS", {"doing-things": {"helper", "second"}})
     return tree
 

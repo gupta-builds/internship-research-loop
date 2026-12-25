@@ -91,7 +91,7 @@ def branch(clone):
     return clone
 
 
-PASSING = {"TEST_CMD": "true", "LINT_CMD": "true", "MUTATION_CMD": "true"}
+PASSING = {"TEST_CMD": "true", "LINT_CMD": "true", "MUTATION_CMD": "true", "SAMPLE_CMD": "true"}
 
 
 def test_finish_ready_prints_the_pr_command(branch):

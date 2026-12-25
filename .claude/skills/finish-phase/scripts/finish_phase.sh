@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # internship-research-loop: check that a phase is ready for its pull request (C5)
-# Topic: a clean tree on a task branch with commits, then the test suite, the Claude-layer lint
-# and the mutation runner, in that order; it stops at the first failure. On success it prints
+# Topic: a clean tree on a task branch with commits, then the test suite, the Claude-layer lint,
+# the mutation runner and the seeded sampler (report only), in that order; it stops at the first failure. On success it prints
 # the gh pr create command for Anant. It never pushes, never calls gh and opens no PR.
 #
 # Usage: finish_phase.sh               (from inside the phase's worktree)
-# Env:   TEST_CMD, LINT_CMD, MUTATION_CMD replace the three checks (the tests use them)
+# Env:   TEST_CMD, LINT_CMD, MUTATION_CMD, SAMPLE_CMD replace the four checks (the tests use them)
 # Exit 0 ready; 1 a check failed or the tree is not ready; 2 could not run.
 set -euo pipefail
 
@@ -30,6 +30,7 @@ step() {                                              # run one check; stop on i
 step tests "${TEST_CMD:-uv sync -q && uv run pytest -q}"
 step lint "${LINT_CMD:-uv run python scripts/lint_claude_layer.py}"
 step mutations "${MUTATION_CMD:-uv run python scripts/check_mutations.py}"
+step sample "${SAMPLE_CMD:-uv run python scripts/sample_mutations.py}"   # survivors do not fail the phase
 
 echo "ready: $branch, $ahead commit(s) ahead of origin/master"
 echo "next: run /review-code, then Anant pushes and opens the PR:"
