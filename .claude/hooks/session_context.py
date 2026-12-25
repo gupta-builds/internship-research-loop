@@ -10,6 +10,7 @@ SessionStart output over 10,000 characters to a short preview.
 import datetime
 import json
 import os
+import re
 import subprocess
 import sys
 
@@ -40,6 +41,16 @@ def next_section(root):
     return body.split("\n## ", 1)[0].strip() or "(empty)"
 
 
+def merged_in(text, root):
+    """return the #numbers in text that gh lists as merged PRs; none if it names none or gh fails."""
+    named = set(re.findall(r"#(\d+)", text))
+    if not named:
+        return []
+    merged = run(["gh", "pr", "list", "--state", "merged", "--limit", "200", "--json", "number",
+                  "--jq", ".[].number"], root, GH_TIMEOUT)
+    return [f"#{n}" for n in sorted(named & set((merged or "").split()), key=int)]
+
+
 def facts(cwd):
     """return the context lines for a session starting in cwd."""
     root = run(["git", "rev-parse", "--show-toplevel"], cwd) or cwd
@@ -61,9 +72,12 @@ def facts(cwd):
         f"open PRs: {prs or 'unknown'}",
         "HANDOFF Next:",
     ]
+    nxt = next_section(root)
+    stale = merged_in(nxt, root)
+    if stale:
+        lines.insert(-1, f"HANDOFF Next names merged PR(s): {', '.join(stale)}; trust git")
     head = "\n".join(lines)
     room = OUTPUT_MAX - len(head) - 200                # leave room for the JSON wrapper
-    nxt = next_section(root)
     if len(nxt) > room:
         nxt = nxt[:room] + "\n(cut; read docs/HANDOFF.md)"
     return head + "\n" + nxt

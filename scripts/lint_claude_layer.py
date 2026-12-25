@@ -77,7 +77,10 @@ REQUIRED_HOOKS = (
       "mcp__jarvis__vault_move", "mcp__jarvis__vault_copy", "mcp__jarvis__vault_get_upload_url",
       "mcp__jarvis-fs__write_file", "mcp__jarvis-fs__edit_file", "mcp__jarvis-fs__move_file",
       "Write", "Edit", "MultiEdit", "NotebookEdit")),
+    ("PreToolUse", ".claude/hooks/round_cap.py", ("Agent",)),
 )
+# a guard or consent hook that crashes must stop the call (Anant, 2026-12-12)
+GUARD_HOOKS = ("bash_guard.py", "protect_files.py", "private_path_guard.py", "round_cap.py")
 
 LEGACY = {
     # path: (retiring phase, checks excused)
@@ -291,6 +294,8 @@ def check_settings(root):
                 script = hook_script(root, hook)
                 if script is None or not script.is_file():
                     out.append((rel, 0, "settings", f"{event}: hook script does not resolve: {script}"))
+                elif script.name in GUARD_HOOKS and hook.get("onFailure") != "block":
+                    out.append((rel, 0, "settings", f"{event}: {script.name} must set onFailure to block"))
     return out + check_required_hooks(root, data)
 
 

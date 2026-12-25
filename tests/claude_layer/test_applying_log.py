@@ -133,3 +133,10 @@ def test_note_without_a_log_heading_is_validator_not_run(tmp_path):
     path.write_text("---\ntype: project\n---\n# X\n\n## Goal\nsynthetic\n", encoding="utf-8")
     code, _, err = run(path)
     assert code == 2 and "no '## Log' heading" in err
+
+
+@pytest.mark.parametrize("detail, code", [("round 1 PASS", 0), ("PASS", 2), ("round 3 PASS", 2), ("round 12 PASS", 2)])
+def test_a_review_line_names_its_round(detail, code):
+    r = subprocess.run([sys.executable, str(SCRIPT), "--format", "daily-batch", "review", "done", detail],
+                       capture_output=True, text=True)
+    assert r.returncode == code, r.stdout + r.stderr

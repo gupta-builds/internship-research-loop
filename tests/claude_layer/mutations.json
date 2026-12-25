@@ -40,6 +40,46 @@
   "what": "verdict accepted on any line"
  },
  {
+  "id": "C6-R1",
+  "file": ".claude/hooks/round_cap.py",
+  "old": "        if state[role] >= CAP:",
+  "new": "        if state[role] > CAP:",
+  "test": "tests/claude_layer/test_round_cap.py::test_two_rounds_pass_and_the_third_is_denied",
+  "what": "a third round is allowed"
+ },
+ {
+  "id": "C6-R2",
+  "file": ".claude/hooks/round_cap.py",
+  "old": "        path = folder / f\"{key}.json\"",
+  "new": "        path = folder / \"rounds.json\"",
+  "test": "tests/claude_layer/test_round_cap.py::test_the_two_roles_and_two_applications_count_separately",
+  "what": "applications share a count"
+ },
+ {
+  "id": "C6-R3",
+  "file": ".claude/hooks/round_cap.py",
+  "old": "    if kind not in ROLES and not names:",
+  "new": "    if kind not in ROLES:",
+  "test": "tests/claude_layer/test_round_cap.py::test_another_agent_with_the_line_counts_as_a_drafter",
+  "what": "another agent drafts around the cap"
+ },
+ {
+  "id": "C6-R4",
+  "file": ".claude/hooks/round_cap.py",
+  "old": "        fcntl.flock(lock, fcntl.LOCK_EX)",
+  "new": "        fcntl.flock(lock, fcntl.LOCK_SH)",
+  "test": "tests/claude_layer/test_round_cap.py::test_a_dispatch_waits_for_the_count_lock",
+  "what": "parallel dispatches share a count"
+ },
+ {
+  "id": "C6-R5",
+  "file": ".claude/hooks/bash_guard.py",
+  "old": "    if \"--reset\" in args and any(a.endswith(\"round_cap.py\") for a in argv):",
+  "new": "    if \"--reset\" in args and prog.endswith(\"round_cap.py\"):",
+  "test": "tests/claude_layer/test_bash_guard.py::test_command",
+  "what": "a session resets the count through python3"
+ },
+ {
   "id": "C2-R1",
   "file": ".claude/skills/finding-resources/scripts/check_vault_reachability.py",
   "old": "    if not (path / VAULT_MARKER).is_dir():",

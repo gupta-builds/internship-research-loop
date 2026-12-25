@@ -128,7 +128,8 @@
             "command": "python3",
             "args": [
               "${CLAUDE_PROJECT_DIR}/.claude/hooks/bash_guard.py"
-            ]
+            ],
+            "onFailure": "block"
           }
         ]
       },
@@ -140,7 +141,8 @@
             "command": "python3",
             "args": [
               "${CLAUDE_PROJECT_DIR}/.claude/hooks/protect_files.py"
-            ]
+            ],
+            "onFailure": "block"
           }
         ]
       },
@@ -152,7 +154,22 @@
             "command": "python3",
             "args": [
               "${CLAUDE_PROJECT_DIR}/.claude/hooks/private_path_guard.py"
-            ]
+            ],
+            "onFailure": "block"
+          }
+        ]
+      },
+      {
+        "matcher": "Agent",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/round_cap.py"
+            ],
+            "onFailure": "block",
+            "timeout": 10
           }
         ]
       }

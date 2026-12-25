@@ -94,6 +94,8 @@ WORKFLOW_DOC = [
 ]
 
 ADDED = [
+    ("B", "python3 .claude/hooks/round_cap.py --reset 'Acme - Intern'"),
+    ("B", "bash -c 'uv run python .claude/hooks/round_cap.py --reset acme'"),
     ("B", "gh pr merge 77 --squash"),
     ("B", "gh api -X PUT repos/o/r/pulls/77/merge"),
     ("B", "gh api --method=PATCH repos/o/r/git/refs/heads/master -f sha=abc"),

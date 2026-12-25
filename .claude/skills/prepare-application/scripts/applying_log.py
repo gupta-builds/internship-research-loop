@@ -47,6 +47,8 @@ def format_line(command, step, status, detail, date):
         raise NotRun("status must be done or waiting")
     if not detail.strip() or "\n" in detail:
         raise NotRun("detail must be one non-empty line")
+    if step == "review" and not re.search(r"\bround [12]\b", detail):
+        raise NotRun("a review line names its round: 'round 1' or 'round 2'")
     if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date):
         raise NotRun("date must be YYYY-MM-DD")      # fromisoformat also takes 20261128 and week dates
     try:
