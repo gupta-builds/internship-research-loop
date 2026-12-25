@@ -71,3 +71,20 @@ def test_an_unknown_base_is_validator_not_run(tmp_path):
     subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
     code, _, err = run(tmp_path, "--base", "no-such-ref")
     assert code == 2 and err.startswith("VALIDATOR NOT RUN")
+
+
+def test_an_exit_code_is_flipped_but_another_number_is_not(tmp_path):
+    """`return 0` becomes `return 2`; `return 5` is left alone."""
+    make_repo(tmp_path, "assert limit.over(99)")
+    (tmp_path / HOOK).write_text("def over(n):\n    return 0 or 5\n\n\ndef code():\n    return 5\n\n\ndef main():\n    return 0\n",
+                                 encoding="utf-8")
+    (tmp_path / "tests/test_limit.py").write_text("def test_limit():\n    pass  # limit.py\n", encoding="utf-8")
+    _, out, _ = run(tmp_path, HOOK, "--per-file", "20")
+    assert f"survivor: {HOOK}:10 `0` to `2`" in out and f"{HOOK}:6" not in out
+
+
+def test_a_script_whose_tests_already_fail_is_not_sampled(tmp_path):
+    make_repo(tmp_path, "assert False")
+    _, out, _ = run(tmp_path, HOOK)
+    assert "0 flip(s), 0 survived; its tests fail before any change" in out
+    assert "0 of 0 sampled" in out
