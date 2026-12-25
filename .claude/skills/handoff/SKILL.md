@@ -15,7 +15,7 @@ The file `docs/HANDOFF.md` is how the next session learns where this phase stand
 Draft the file in this conversation first. Do not write it yet. Keep the file's existing headings, in this order:
 - **Current goal**: the phase and its issue, in one or two sentences.
 - **Done**: what this phase finished, by facts from `git log` and this session. Keep earlier phases to one line.
-- **Next**: a numbered list of what comes after, naming who does each step.
+- **Next**: a numbered list of what comes after, naming who does each step and each PR by its `#number`, so the session-start hook can flag a merged one.
 - **Constraints carried forward**: the rules that still hold, kept from the old file unless Anant drops one.
 - **Decisions**: one line each, dated, in the form `date | decision | reason | who`. Keep the old lines and add this session's.
 - **Open questions**: checkboxes. Tick one only when this session settled it. Remove none without saying so.

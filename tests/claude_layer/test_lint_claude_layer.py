@@ -333,6 +333,16 @@ def test_required_hook_registered_passes(tree, monkeypatch):
     assert L.lint(tree) == []
 
 
+@pytest.mark.parametrize("on_failure, found", [("block", set()), ("continue", {"settings"}), (None, {"settings"})])
+def test_a_guard_hook_must_block_when_it_fails(tree, monkeypatch, on_failure, found):
+    monkeypatch.setattr(L, "GUARD_HOOKS", ("stop_gate.py",))
+    settings = json.loads(json.dumps(SETTINGS))
+    if on_failure:
+        settings["hooks"]["Stop"][0]["hooks"][0]["onFailure"] = on_failure
+    write(tree, ".claude/settings.json", json.dumps(settings))
+    assert checks(tree) == found
+
+
 #### every check script has a mutation in tests/claude_layer/mutations.json
 
 def test_check_script_without_a_mutation_fails(tree):

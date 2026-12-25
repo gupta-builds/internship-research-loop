@@ -32,13 +32,13 @@ Log rule: as in /prepare-application, with `daily-batch` as the command: `python
 - For each approved item, call `note-writer` serially: create the Applying note only if none exists (create-only, so a resumed item's Log and `stage` are never overwritten), then apply the approved Program and Contact additions, then log `gates done`. The vault syncs on its own timer, so writes never run in parallel.
 
 ## Step 4: Draft in parallel
-- Send one message with one `application-drafter` call per item, briefed as /prepare-application Step 1 says, with the item's fact sheet from Step 2 added.
-- Ask Anant the combined `needs_input`. Re-dispatch only the items that were waiting. Log `draft done` or `draft waiting` per item.
+- Send one message with one `application-drafter` call per item, briefed as /prepare-application Step 1 says (first prompt line `APPLICATION: <dossier file name>`), with the item's fact sheet from Step 2 added.
+- Ask Anant the combined `needs_input`. Send each waiting item's answers to its own drafter with SendMessage: it is the same round, and a new dispatch would use up the revision. Log `draft done` or `draft waiting` per item.
 
 ## Step 5: Review in parallel
-- Send one message with one `application-reviewer` call per item, with the drafts inline and the source paths, never the drafting report.
+- Send one message with one `application-reviewer` call per item, with `APPLICATION: <dossier file name>` as the first prompt line, the drafts inline and the source paths, never the drafting report.
 - Save each report with `mktemp` and run `python3 .claude/hooks/verdict_check.py --file <report>`. A report that exits 2 is sent back once.
-- Round limit: an item that is REVISE gets one revision by its drafter and one re-review. After two rounds, stop on that item and keep its flags for the table. Log `review done` or `review waiting` per item.
+- Round limit: an item that is REVISE gets one revision by its drafter and one re-review. After two rounds, stop on that item and keep its flags for the table. Log `review done` or `review waiting` per item; every `review` line names its round, `round 1` or `round 2`.
 
 ## Step 6: Approval table
 - Show one table: item, tier, verdict, script exit codes, gaps, open flags. Set each item's `stage` to `awaiting-approval` through `note-writer` when you show it, and log `approval waiting`.

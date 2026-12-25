@@ -105,3 +105,13 @@ def test_ahead_and_behind_counts_are_reported(repo, tmp_path):
         subprocess.run(git + ["commit", "-q", "--allow-empty", "-m", f"local {n}"], check=True)
     text = run_hook(repo, make_gh(tmp_path / "bin9", "exit 1"))["additionalContext"]
     assert "commits ahead of origin/master: 2; behind: 1" in text
+
+
+@pytest.mark.parametrize("merged, warned", [("echo 99", True), ("echo 7", False), ("exit 1", False)])
+def test_a_merged_pr_in_next_is_flagged(repo, tmp_path, merged, warned):
+    """Next may not list a PR that GitHub shows merged; a failed lookup says nothing."""
+    (repo / "docs").mkdir()
+    (repo / "docs/HANDOFF.md").write_text("## Next\n1. Anant merges #99, then issue #69.\n", encoding="utf-8")
+    gh = make_gh(tmp_path / "bin8", f'case "$*" in *merged*) {merged};; *) exit 1;; esac')
+    text = run_hook(repo, gh)["additionalContext"]
+    assert ("HANDOFF Next names merged PR(s): #99;" in text) is warned

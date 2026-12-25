@@ -9,7 +9,7 @@ allowed-tools: Read, Grep, Glob, Agent, AskUserQuestion, mcp__jarvis__vault_read
 One tier 1 or tier 2 application, from a ready dossier to documents Anant approved. The input is: $ARGUMENTS
 
 Follow the steps in order. The main session asks every question and owns every consent gate. The agents cannot ask Anant anything, so their questions come back as `needs_input` and you ask them.
-Agent rules for every dispatch: pass the drafts and paths inline, never this conversation.
+Agent rules for every dispatch: pass the drafts and paths inline, never this conversation. The first line of every drafter and reviewer prompt is `APPLICATION: <dossier file name>`. The `round_cap.py` hook counts it and denies a third drafter or reviewer dispatch; on a denial log `review waiting` and ask Anant. Only Anant resets the count.
 Log rule: each step ends with one Log line on the Applying note. Make it with `python3 .claude/skills/prepare-application/scripts/applying_log.py --format prepare-application <step> <done|waiting> "<detail>"` and have `note-writer` append it under `## Log`. The steps are `gates`, `draft`, `review`, `approval`, `documents`, `link`.
 
 ## Step 0: Gates
@@ -26,12 +26,12 @@ Log rule: each step ends with one Log line on the Applying note. Make it with `p
 ## Step 1: Draft and plan
 - Dispatch `application-drafter` with: the Applying note path, `tier`, `resume_variant`, `letter_mode`, the posting text, and the vault paths it may read, in this order of use: the Program note (Company Information is the company research), the Contact notes it links, `20_Progress/Internship/Resumes/Main Resume.md`, `20_Progress/Internship/Cover Letters/Main Cover Letter.md`, and the project notes `Main Resume.md` links. Name the documents wanted: a resume plan always, a letter unless `letter_mode` is `none` (the form has no letter field), outreach only when a Contact note has a sourced recipient. It does not search the web or the vault.
 - It returns the drafts, the claim ledger, both script outputs, gaps and `needs_input`. If a script line reads `VALIDATOR NOT RUN`, stop on that draft and say so.
-- Ask Anant the `needs_input` questions in one list. A gap he cannot fill stays a gap. Re-dispatch only if an answer changes a draft. Log `draft done` with the gap count, or `draft waiting` while answers are pending.
+- Ask Anant the `needs_input` questions in one list. A gap he cannot fill stays a gap. If an answer changes a draft, send it to the same drafter with SendMessage: it is the same round, and a new dispatch would use up the revision. Log `draft done` with the gap count, or `draft waiting` while answers are pending.
 
 ## Step 2: Independent review
 - Dispatch `application-reviewer` with the drafts inline, the source paths and the posting. Never pass the drafter's report, its script output or this conversation.
 - Save the report with `mktemp` and run `python3 .claude/hooks/verdict_check.py --file <report>`. The reviewer's own hook runs the same check, so exit 2 here means it did not fire: send the report back once with the rejection text, and if it fails again, stop and show Anant.
-- On REVISE, send the findings to `application-drafter` for one revision, then review again. After two rounds, stop on the item, log `review waiting` with the open flags, and show them to Anant. On BLOCK, log `review waiting`, show the finding and stop. On PASS, log `review done` with the round.
+- On REVISE, send the findings to `application-drafter` for one revision, then review again. After two rounds, stop on the item, log `review waiting` with the open flags, and show them to Anant. On BLOCK, log `review waiting`, show the finding and stop. On PASS, log `review done`. Every `review` line names its round, `round 1` or `round 2`.
 
 ## Step 3: Approval
 - Show one table: document, verdict, evidence and humanizer exit codes, gaps, open flags. Below it, the content plan and the humanized draft in full. Set `stage` to `awaiting-approval` through `note-writer` when you show it, and log `approval waiting`.

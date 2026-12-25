@@ -191,6 +191,8 @@ def check_segment(argv, piped, next_argv, cwd):
     if (prog in ("pip", "pip3") and "install" in args) or (prog == "uv" and args[:2] == ["pip", "install"]) \
             or (prog.startswith("python") and "-m" in args and "pip" in args):
         problems.append(("pip is blocked", "use uv (uv add, uv sync)"))
+    if "--reset" in args and any(a.endswith("round_cap.py") for a in argv):
+        problems.append(("round_cap.py --reset is Anant's", "ask Anant to run it in his own terminal"))
     if prog == "gh" and args[:2] == ["pr", "merge"]:
         problems.append(("gh pr merge is blocked", "Anant merges the PR"))
     if prog == "gh" and args[:1] == ["api"]:
