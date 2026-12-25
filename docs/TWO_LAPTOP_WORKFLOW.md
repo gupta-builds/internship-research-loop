@@ -186,7 +186,7 @@ Why the ruleset bypasses the Repository admin role: on a user-owned repo the Act
 
 ## Reusing this in another repo
 
-1. Copy `.github/{labels.yml,pull_request_template.md,ISSUE_TEMPLATE/,workflows/pr-gates.yml,workflows/sync-labels.yml,dependabot.yml,copilot-instructions.md,instructions/,rulesets/}`, `scripts/ci/pr_gates.py`, `scripts/github/sync_labels.py` and the matching tests.
+1. Copy `.github/{labels.yml,pull_request_template.md,ISSUE_TEMPLATE/,workflows/pr-gates.yml,workflows/sync-labels.yml,dependabot.yml,copilot-instructions.md,rulesets/}`, `scripts/ci/pr_gates.py`, `scripts/github/sync_labels.py` and the matching tests.
 2. Per-repo knobs, each re-measured from that repo's own history: the `CODE_RE` source paths and `tests/` rule, `SIZE_MAX_*`, `TITLE_MAX`, `SUBJECT_MAX`, `FORBIDDEN_RES`, the `CONVENTIONS_PATH` checker (drop `conventions` if there is none), the required check names in the ruleset, and the repo facts in `copilot-instructions.md`.
 3. `python3 scripts/github/sync_labels.py`, create the milestone and Project, then apply the rulesets.
 4. Run `python3 scripts/ci/pr_gates.py --pr N` on a few real PRs and calibrate with data before enforcing.
