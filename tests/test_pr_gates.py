@@ -136,6 +136,16 @@ def test_linked_issue_and_enforce_flag():
     assert "linked_issue" in g.GATES_ENFORCE  # enforced once the issue system existed (2026-11-21)
 
 
+def test_a_draft_pr_skips_only_the_ready_for_review_gates(monkeypatch):
+    monkeypatch.setattr(g, "gh_pages", lambda path: [])
+    monkeypatch.setattr(g, "gh_text", lambda *args, **kwargs: "")
+    pr = {"number": 1, "draft": True, "head": {"ref": "chore/a", "sha": "a"}, "title": "t", "body": "",
+          "changed_files": 99, "additions": 9999, "deletions": 0, "user": {"login": "dev"}}
+    results, _ = g.run(pr, "o/r")
+    assert set(g.ALL_GATES) - set(results) == {"template_sections", "size", "wip_limit"}
+    assert g.report(1, {"conventions_advisory": ["a warning"]}, True) is False     # advisory never fails the run
+
+
 def test_tests_with_code():
     # 35/35 human code commits since 2026-07-01 also touched tests/
     assert g.tests_with_code(["core/filter.py", "tests/test_filter.py"], set()) == []

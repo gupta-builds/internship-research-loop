@@ -458,3 +458,10 @@ def test_stage2_still_rejects_real_keybank_content_on_coincidental_tool_list_men
     assert stage2_confirm(
         "Data Intern - Key Technology & Services - Data Track", "KeyBank", content
     ) is True
+
+
+# The registry's adjacent-field companies. The posting text is synthetic.
+@pytest.mark.parametrize("company", ["FTI Consulting", "Truist", "Vertiv", "UHY", "CNO Financial",
+                                     "Dimensional Fund Advisors", "KeyBank", "Continental Resources"])
+def test_an_adjacent_field_company_needs_software_signal_in_the_content(company):
+    assert stage2_confirm("Technology Intern", company, "Join our team and support daily operations.") is False
