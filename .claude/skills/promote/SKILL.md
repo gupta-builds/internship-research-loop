@@ -14,7 +14,7 @@ Follow the steps in order. The main session asks every question and owns the con
 - Run `python3 .claude/skills/finding-resources/scripts/check_vault_reachability.py`. If it exits 1, stop and say so. Never write across repos through the GitHub API as a substitute.
 - A dossier: find it under `10_Areas/Career/Internships/List/Dossiers/` in `$JARVIS_DIR`, searching every subfolder. Read its frontmatter and body. Note `tier`, the role folder, the posting text and the dossier file name, which is the name of both notes.
 - A manual lead: ask for company, role, URL and where it came from. The Program note's `list_origin` reads `manual-web-find (Anant, <date>)`.
-- If `tier` is 3, stop and say so. A dossier may carry no `tier` key (none of the 357 dossiers read on 2026-11-26 did): then Step 1 asks Anant for it and a tier 3 answer stops here. If a Program note with this file name already exists, stop and say so: updating one is a separate request.
+- If `tier` is 3, stop and say so. A dossier may carry no `tier` key: then Step 1 asks Anant for it and a tier 3 answer stops here. If a Program note with this file name already exists, stop and say so: updating one is a separate request.
 - Compare `own_deadline` or `deadline_posted` with today's date. If it has passed, say so first: the posting may be closed, and a dossier is not ready to apply with a lapsed deadline. Step 2 then asks the researcher whether the posting page is still live.
 - If the dossier has no posting text ("No posting content fetched"), say so now. Research will have gaps, and Anant should know before he answers anything.
 

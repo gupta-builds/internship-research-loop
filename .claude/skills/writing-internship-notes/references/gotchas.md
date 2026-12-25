@@ -39,7 +39,7 @@ This file holds traps only. The field list, the headings and the limits are in t
 - Copy `tier`, `starred`, `resume_variant` and `letter_mode` from the dossier at apply time.
 - A date or result key stays blank until the real date; never `null`. `result` takes only the closed vocabulary the Standard lists.
 - There is no approval key. Approval is the Applying note's `stage`.
-- `/promote` never creates a Tracker. If a request asks for one before submission, stop and say why.
+- `/promote` never creates a Tracker. Before submission a Tracker exists only in `Current/`, with every unreached date blank; a request for one in `Applied/` before submission stops.
 
 ## Across families
 - Never write a second note in the same call. If a paired note needs a change, report it.

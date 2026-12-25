@@ -22,6 +22,8 @@ The check that keeps application writing specific, honest and human. It checks t
 8. After the drafter revises, run this skill again, then run checking-evidence on the new text. A rewrite that moves a claim away from its source is a regression (checks 8 and 12).
 
 ## Output contract
+Inside an application review, this result goes under the reviewer's `VERDICT:` line and never replaces it.
+
 First line: the verdict, `PASS` or `FAIL`. FAIL when the script exited 1 or any judgment check fails.
 Then one line per flag:
 `<line>: "<exact phrase>" breaks check <n> (<name>). Suggested fix: <one clause>.`
