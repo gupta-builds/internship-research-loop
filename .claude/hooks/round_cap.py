@@ -30,8 +30,8 @@ def state_dir():
 
 
 def slug(name):
-    """return the file-safe key for an application name."""
-    return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+    """return the file-safe key for an application name, with or without its .md."""
+    return re.sub(r"[^a-z0-9]+", "-", name.strip().lower().removesuffix(".md")).strip("-")
 
 
 def deny(reason):

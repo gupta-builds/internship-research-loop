@@ -26,7 +26,7 @@ Log rule: each step ends with one Log line on the Applying note. Make it with `p
 ## Step 1: Draft and plan
 - Dispatch `application-drafter` with: the Applying note path, `tier`, `resume_variant`, `letter_mode`, the posting text, and the vault paths it may read, in this order of use: the Program note (Company Information is the company research), the Contact notes it links, `20_Progress/Internship/Resumes/Main Resume.md`, `20_Progress/Internship/Cover Letters/Main Cover Letter.md`, and the project notes `Main Resume.md` links. Name the documents wanted: a resume plan always, a letter unless `letter_mode` is `none` (the form has no letter field), outreach only when a Contact note has a sourced recipient. It does not search the web or the vault.
 - It returns the drafts, the claim ledger, both script outputs, gaps and `needs_input`. If a script line reads `VALIDATOR NOT RUN`, stop on that draft and say so.
-- Ask Anant the `needs_input` questions in one list. A gap he cannot fill stays a gap. Re-dispatch only if an answer changes a draft. Log `draft done` with the gap count, or `draft waiting` while answers are pending.
+- Ask Anant the `needs_input` questions in one list. A gap he cannot fill stays a gap. If an answer changes a draft, send it to the same drafter with SendMessage: it is the same round, and a new dispatch would use up the revision. Log `draft done` with the gap count, or `draft waiting` while answers are pending.
 
 ## Step 2: Independent review
 - Dispatch `application-reviewer` with the drafts inline, the source paths and the posting. Never pass the drafter's report, its script output or this conversation.

@@ -43,6 +43,11 @@ def test_the_two_roles_and_two_applications_count_separately(tmp_path):
     assert run(tmp_path, dispatch("application-drafter", name="Beta Labs - Intern"))[0] == 0
 
 
+def test_the_file_name_with_and_without_md_is_one_application(tmp_path):
+    codes = [run(tmp_path, dispatch("application-reviewer", name=n))[0] for n in (ACME, ACME + ".md", ACME + ".MD ")]
+    assert codes == [0, 0, 2]
+
+
 def test_another_agent_with_the_line_counts_as_a_drafter(tmp_path):
     """a general agent cannot draft around the cap."""
     for _ in range(2):
