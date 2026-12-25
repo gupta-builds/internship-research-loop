@@ -1,6 +1,9 @@
 """Unit tests for scripts/ci/pr_gates.py, fixtures from real repo data (2026-11-21)."""
 import importlib.util
 import pathlib
+import subprocess
+
+import pytest
 
 spec = importlib.util.spec_from_file_location(
     "pr_gates", pathlib.Path(__file__).resolve().parents[1] / "scripts/ci/pr_gates.py")
@@ -180,3 +183,30 @@ def test_conventions_reuses_repo_checker():
 
 def test_escape_blocks_command_injection():
     assert "\n" not in g.esc("a\n::error::pwn") and "%0A" in g.esc("a\n::error::pwn")
+
+
+@pytest.mark.parametrize("error", [
+    subprocess.CalledProcessError(4, ["gh"], stderr="gh: To use GitHub CLI, please log in\nsecond line"),
+    FileNotFoundError(2, "No such file or directory: 'gh'"),
+])
+def test_gh_failure_is_validator_not_run(error, monkeypatch, capsys):
+    """a gh that cannot run must exit 2 and say so, never print a traceback or a gate table."""
+    def broken(*args, **kwargs):
+        raise error
+    monkeypatch.setattr(g.subprocess, "run", broken)
+    monkeypatch.delenv("GITHUB_REPOSITORY", raising=False)
+    assert g.main(["--pr", "1"]) == 2
+    out = capsys.readouterr().out.splitlines()
+    assert out[0].startswith("VALIDATOR NOT RUN: ") and len(out) == 1
+
+
+def test_gh_failure_after_the_pr_fetch_is_validator_not_run(monkeypatch, capsys):
+    """the crash also happens inside a gate that reads the API, not only on the first call."""
+    def run(args, **kwargs):
+        if args[:2] == ["gh", "api"] and args[-1].endswith("/pulls/1"):
+            return subprocess.CompletedProcess(args, 0, stdout='{"number": 1, "draft": true, "head": {"ref": "fix/a"}, "title": "t"}')
+        raise subprocess.CalledProcessError(1, args, stderr="HTTP 502")
+    monkeypatch.setattr(g.subprocess, "run", run)
+    monkeypatch.setenv("GITHUB_REPOSITORY", "owner/repo")
+    assert g.main(["--pr", "1"]) == 2
+    assert capsys.readouterr().out == "VALIDATOR NOT RUN: HTTP 502\n"

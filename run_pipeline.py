@@ -742,6 +742,15 @@ def file_github_issue(repo: str, title: str, body: str, run_gh=None) -> None:
     run_gh(["gh", "issue", "create", "--repo", repo, "--title", title, "--body", body])
 
 
+def open_issue_bodies(repo: str, run_gh=None) -> str:
+    """Every open issue body in one string; "" when gh fails, so nothing goes unreported."""
+    run_gh = run_gh or (lambda args: subprocess.run(args, capture_output=True, text=True))
+    # shortcut: reads the newest 500 open issues (57 open on 2026-12-24); paginate if that is ever passed
+    result = run_gh(["gh", "issue", "list", "--repo", repo, "--state", "open", "--limit", "500",
+                     "--json", "body", "--jq", ".[].body"])
+    return result.stdout if result.returncode == 0 else ""
+
+
 def disable_workflow(repo: str, workflow: str = "run", run_gh=None) -> None:
     """Same injection shape as file_github_issue — real `gh workflow
     disable` call by default, swappable for a fake in tests. "run" matches
@@ -762,6 +771,7 @@ def run_once(
     http_head=None,
     push_fn=commit_and_push_with_retry,
     issue_fn=file_github_issue,
+    open_issues_fn=open_issue_bodies,
     issue_repo: str = "gupta-builds/internship-research-loop",
     fetch_page_fn=None,
     opt_cache_path=None,
@@ -1044,6 +1054,12 @@ def run_once(
     append_run_log(runs_log_path, record)
 
     systemic = [r for r in rejections if r["check"] in SYSTEMIC_REJECTION_CHECKS]
+    if systemic:
+        # A systemic rejection is retried every run on purpose, so only a uid no
+        # open issue names yet is filed. 2026-11-25 to 11-29: one Freehire row
+        # with an empty url filed 11 issues.
+        reported = open_issues_fn(issue_repo)
+        systemic = [r for r in systemic if f"`{r['uid']}`" not in reported]
     if systemic:
         details = "\n".join(f"- `{r['uid']}` ({r['check']}): {r['reason']}" for r in systemic)
         issue_fn(
