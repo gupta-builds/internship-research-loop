@@ -338,15 +338,20 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--pr", type=int, help="offline mode: check this real PR via gh")
     a = ap.parse_args(argv)
-    repo = os.environ.get("GITHUB_REPOSITORY") or subprocess.run(
-        ["gh", "repo", "view", "--json", "nameWithOwner", "--jq", ".nameWithOwner"],
-        capture_output=True, text=True, check=True).stdout.strip()
-    if a.pr:
-        pr = gh_api(f"repos/{repo}/pulls/{a.pr}")
-    else:
-        with open(os.environ["GITHUB_EVENT_PATH"]) as f:
-            pr = json.load(f)["pull_request"]
-    results, draft = run(pr, repo)
+    try:
+        repo = os.environ.get("GITHUB_REPOSITORY") or subprocess.run(
+            ["gh", "repo", "view", "--json", "nameWithOwner", "--jq", ".nameWithOwner"],
+            capture_output=True, text=True, check=True).stdout.strip()
+        if a.pr:
+            pr = gh_api(f"repos/{repo}/pulls/{a.pr}")
+        else:
+            with open(os.environ["GITHUB_EVENT_PATH"]) as f:
+                pr = json.load(f)["pull_request"]
+        results, draft = run(pr, repo)
+    except (subprocess.CalledProcessError, FileNotFoundError) as exc:
+        reason = (getattr(exc, "stderr", None) or str(exc)).strip().splitlines()[0]
+        print(f"VALIDATOR NOT RUN: {reason}")
+        return 2
     return 1 if report(pr["number"], results, draft) else 0
 
 

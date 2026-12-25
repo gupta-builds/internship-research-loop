@@ -623,6 +623,7 @@ def _run_once_kwargs(tmp_path, **overrides):
         http_head=_fake_http_head_all_live,
         push_fn=lambda repo_dir, message: True,
         issue_fn=Mock(),
+        open_issues_fn=lambda repo: "",  # never ask the real gh
         quota={"Fullstack": 1, "CyS & Finance": 1, "Other": 1},
     )
     kwargs.update(overrides)
@@ -1165,3 +1166,36 @@ def test_run_once_writes_interndock_listings_when_wired(tmp_path, monkeypatch):
     assert record["filter_match_counts"]["InternDock"] == 2  # both Marketing Intern copies rejected by stage1_reject
     written_files = list((kwargs["jarvis_dir"] / "10_Areas/Career/Internships/List/Dossiers").glob("**/*.md"))
     assert any("Frontend Engineer" in f.read_text() for f in written_files)
+
+
+def test_write_gate_issue_is_filed_once_per_uid_across_runs(tmp_path, monkeypatch):
+    """a systemic rejection is retried every run; only a uid no open issue names files a new one."""
+    filed = []
+
+    def run(listings):
+        _stub_fetch_and_filter(monkeypatch, listings)
+        kwargs = _run_once_kwargs(tmp_path, quota={"Other": len(listings)},
+                                  issue_fn=lambda repo, title, body: filed.append(body),
+                                  open_issues_fn=lambda repo: "\n".join(filed))
+        return run_pipeline.run_once(**kwargs)
+
+    first = _listing_for_bucket("Other", "a", 1700000000)
+    second = _listing_for_bucket("Other", "b", 1700000000, company="Beta")
+    for _uid, listing in (first, second):
+        listing.url = ""  # fails required_fields, the real 2026-11-26 Freehire case
+    run([first])
+    record = run([first])
+    assert record["rejections"][0]["check"] == "required_fields", "still retried, not marked seen"
+    assert len(filed) == 1
+    run([first, second])
+    assert len(filed) == 2
+    assert second[0] in filed[1] and first[0] not in filed[1]
+
+
+def test_open_issue_bodies_returns_nothing_when_gh_fails():
+    """a lookup that fails must read as no open issue, so the rejection is still reported."""
+    failed = Mock(return_value=Mock(returncode=1, stdout="partial `uid-1`"))
+    assert run_pipeline.open_issue_bodies("owner/repo", run_gh=failed) == ""
+    ok = Mock(return_value=Mock(returncode=0, stdout="- `uid-1` (required_fields): x\n"))
+    assert "`uid-1`" in run_pipeline.open_issue_bodies("owner/repo", run_gh=ok)
+    assert ok.call_args[0][0][:4] == ["gh", "issue", "list", "--repo"]
