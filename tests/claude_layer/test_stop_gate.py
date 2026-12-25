@@ -36,6 +36,13 @@ def run_hook(repo, tmp_path, payload, uv_exit=0):
     return r.returncode, r.stderr, marker.exists()
 
 
+def test_outside_a_repo_it_stays_silent(tmp_path):
+    """a session that is not in a git repo is not told that tests failed to run."""
+    plain = tmp_path / "plain"
+    plain.mkdir()
+    assert run_hook(plain, tmp_path, {}) == (0, "", False)
+
+
 def test_clean_tree_skips_tests(repo, tmp_path):
     assert run_hook(repo, tmp_path, {}) == (0, "", False)
 

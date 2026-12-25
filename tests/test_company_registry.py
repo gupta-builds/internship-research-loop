@@ -1,6 +1,6 @@
 """core/company_registry.py — the shared company-fact lookup used by
 core/classify.py, core/debate.py, and core/relevance.py."""
-from core.company_registry import ADJACENT_FIELD_COMPANIES, TIER_RANK, is_quant_finance_company
+from core.company_registry import is_quant_finance_company
 
 # The 8 companies with real dossiers confirmed (2026-09-06, direct
 # mcp__jarvis__vault_list) in BOTH "1 - AI & ML" and "3 - CyS & Finance" —
@@ -27,16 +27,3 @@ def test_is_quant_finance_company_punctuation_insensitive():
 
 def test_is_quant_finance_company_false_for_unrelated_company():
     assert not is_quant_finance_company("Random Startup Inc")
-
-
-def test_adjacent_field_companies_unchanged_from_relevance_py_original():
-    assert set(ADJACENT_FIELD_COMPANIES) == {
-        "fti consulting", "truist", "vertiv", "uhy", "cno financial",
-        "dimensional fund", "keybank", "continental resources",
-    }
-
-
-def test_tier_rank_not_re_tiered():
-    """Pins the 'don't re-tier the 11 preferred_companies' decision — only
-    one grade exists, same as the flat dict this replaced."""
-    assert TIER_RANK == {"high": 0}

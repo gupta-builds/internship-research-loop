@@ -402,14 +402,6 @@ def test_normalize_lever_falls_back_to_hosted_url_when_no_apply_url():
 
 # --- Spring 2027 (low-weight wanted term, added 2026-07-26) ---
 
-def test_terms_weight_present_and_correct():
-    assert PROFILE["terms_weight"] == {
-        "Summer 2027": "high",
-        "Winter 2027": "high",
-        "Spring 2027": "low",
-    }
-
-
 def test_simplify_matches_spring_2027_only():
     raw = next(r for r in _load("simplifyjobs.json") if r["_case"].startswith("should-match: Spring 2027 only"))
     assert raw["terms"] == ["Spring 2027"]

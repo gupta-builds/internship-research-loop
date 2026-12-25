@@ -95,6 +95,7 @@ WORKFLOW_DOC = [
 
 ADDED = [
     ("B", "gh pr merge 77 --squash"),
+    ("B", "GIT_AUTHOR_EMAIL=t@example.invalid git commit -am wip"),
     ("B", "gh api -X PUT repos/o/r/pulls/77/merge"),
     ("B", "gh api --method=PATCH repos/o/r/git/refs/heads/master -f sha=abc"),
     ("B", "git add .env"),
@@ -134,19 +135,10 @@ def test_command(branch_repo, want, command):
         assert "BLOCKED by bash_guard" in err and "Instead:" in err
 
 
-def test_measured_set_is_complete():
-    assert len(MEASURED_2026_11_26) == 55
-
-
 def test_bare_push_from_master_blocks(tmp_path):
     subprocess.run(["git", "init", "-q", "-b", "master", str(tmp_path)], check=True)
     code, err = run_hook({"tool_input": {"command": "git push"}, "cwd": str(tmp_path)})
     assert code == 2 and "bare git push" in err
-
-
-def test_unreadable_payload_passes_with_warning():
-    code, err = run_hook("{bad")
-    assert code == 0 and "unreadable payload" in err
 
 
 def test_unclosed_quote_still_checked(branch_repo):

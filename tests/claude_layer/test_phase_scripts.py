@@ -108,6 +108,17 @@ def test_finish_stops_at_a_failing_check(branch, failing):
     assert code == 1 and "failed" in err and "gh pr create" not in out
 
 
+def test_finish_fails_when_pytest_fails_after_a_good_sync(branch, tmp_path):
+    """the default test step must run pytest and take its exit code."""
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    (bin_dir / "uv").write_text('#!/bin/sh\n[ "$1" = sync ]\n', encoding="utf-8")   # sync passes, pytest fails
+    (bin_dir / "uv").chmod(0o755)
+    code, out, err = sh(FINISH, branch, LINT_CMD="true", MUTATION_CMD="true",
+                        PATH=f"{bin_dir}:{os.environ['PATH']}")
+    assert code == 1 and "tests failed" in err and "gh pr create" not in out
+
+
 def test_finish_refuses_a_dirty_tree(branch):
     """finish refuses a dirty tree."""
     (branch / "b.txt").write_text("synthetic\n", encoding="utf-8")
